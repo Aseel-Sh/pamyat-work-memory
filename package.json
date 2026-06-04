@@ -1,0 +1,49 @@
+{
+  "name": "pamyat",
+  "version": "0.1.0",
+  "description": "A personal second brain that any LLM agent can read and maintain through one shared MCP interface.",
+  "license": "Apache-2.0",
+  "author": "psy-op",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/psy-op/Pamyat.git"
+  },
+  "homepage": "https://github.com/psy-op/Pamyat#readme",
+  "bugs": {
+    "url": "https://github.com/psy-op/Pamyat/issues"
+  },
+  "type": "module",
+  "bin": {
+    "pamyat": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "start": "node dist/index.js",
+    "test": "tsc && node --test \"dist/test/**/*.test.js\"",
+    "prepare": "tsc"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "mcp",
+    "obsidian",
+    "second-brain",
+    "knowledge-base",
+    "memory",
+    "llm"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "gray-matter": "^4.0.3",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.5.0"
+  }
+}

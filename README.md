@@ -1,0 +1,142 @@
+# Pamyat
+
+A personal **second brain that any LLM agent can read and maintain** through one
+shared MCP interface.
+
+Pamyat is an [MCP](https://modelcontextprotocol.io) server over an Obsidian-style
+vault of markdown files. Connect Claude, Codex, or any MCP client, and it can
+ingest sources, file notes, cross-link pages, and keep the whole knowledge base
+consistent — behaving the same way regardless of which agent is driving.
+
+It takes the "LLM-maintained wiki" idea and moves the discipline into the tool
+layer: the conventions and workflow ship *inside* the server, so every agent
+gets identical guidance with zero per-agent setup.
+
+> _pamyat_ (память) — Russian for "memory".
+
+## Design in one breath
+
+- **Markdown is the source of truth.** A directory of `.md` files + `[[wikilinks]]`.
+  Human-browsable in Obsidian, git-versionable, natively read/written by LLMs.
+  Any database would only be a derived index — never the store.
+- **The MCP is the blessed write path.** Every write stamps frontmatter, rebuilds
+  the index from a full scan (so it can't drift), and appends to the log.
+- **Tiered memory that actually consolidates.** Pages carry a `tier`
+  (core / semantic / episodic) and a `status` (stub → active → stable). Knowledge
+  is promoted upward over time via `lint` — a reviewed step, never silent.
+- **Engine and vault are separate.** This repo is the reusable engine; your notes
+  live in a vault elsewhere. The vault path is configuration.
+
+## Privacy and safety
+
+- **Your vault stays on your filesystem.** Pamyat has no hosted service, account,
+  telemetry, or built-in cloud sync.
+- **Only the configured vault is writable.** Page operations are contained within
+  the vault root, and writes use temporary files plus atomic replacement.
+- **Your MCP client controls model access.** A connected client may send page
+  content to its model provider, so review that client's privacy and retention
+  settings before storing sensitive material.
+- **Keep the vault separate from this repository.** Personal vaults, local env
+  files, dependencies, and build output are excluded from Git by default.
+
+## Quick start
+
+You need [Node.js](https://nodejs.org) 18+. Three steps: install, make a vault,
+point your agent at it.
+
+```bash
+# 1. Install (builds itself on install, exposes the `pamyat` command)
+npm install -g github:psy-op/Pamyat
+
+# 2. Scaffold a vault wherever you want your brain to live
+pamyat init ~/brain
+```
+
+**3. Connect your agent — one line each:**
+
+```bash
+# Claude Code
+claude mcp add pamyat --scope user -- pamyat serve --vault ~/brain
+
+# Codex
+codex mcp add pamyat -- pamyat serve --vault ~/brain
+```
+
+For another MCP client, use the equivalent stdio configuration:
+
+```json
+{
+  "mcpServers": {
+    "pamyat": {
+      "command": "pamyat",
+      "args": ["serve", "--vault", "/absolute/path/to/brain"]
+    }
+  }
+}
+```
+
+That's it. Restart the agent, then say *"read my schema and write my profile."*
+Open `~/brain` in Obsidian to watch pages appear as the agent works.
+
+> The server hands every client its operating manual on connect — no
+> system-prompt or `CLAUDE.md`/`AGENTS.md` editing needed. Any MCP client works;
+> the two above are just the common ones.
+
+<details>
+<summary>From source instead of a global install</summary>
+
+```bash
+git clone https://github.com/psy-op/Pamyat.git && cd Pamyat
+npm install && npm run build
+node dist/index.js init ~/brain
+# then use:  node /abs/path/to/Pamyat/dist/index.js serve --vault ~/brain
+```
+
+Or set `PAMYAT_VAULT=~/brain` and run `pamyat serve` (the `--vault` flag wins
+over the env var).
+</details>
+
+## Tools
+
+| tool     | what it does                                                                 |
+|----------|------------------------------------------------------------------------------|
+| `search` | ranked keyword + frontmatter-filter search; use before answering             |
+| `read`   | read full pages (frontmatter + body) by slug                                 |
+| `write`  | create/update a page (overwrite/append/prepend); rebuilds index + log        |
+| `link`   | list backlinks, or rename a slug and rewrite every inbound `[[link]]`         |
+| `log`    | append a timestamped entry to `log.md`                                        |
+| `lint`   | health-check: broken links, orphans, stale stubs, duplicates, promotions     |
+
+## Vault layout
+
+```
+brain/
+  core/            # profile.md, schema.md — always-loaded tier
+  raw/             # immutable source documents
+  wiki/
+    entities/  concepts/  syntheses/
+  journal/         # episodic dated captures
+  index.md         # auto-generated catalog (rebuilt on every write)
+  log.md           # append-only chronological record
+```
+
+`core/schema.md` holds *this* vault's conventions — page templates, tag taxonomy —
+and is yours to evolve. The server's universal rules are fixed; schema.md is not.
+
+## Develop
+
+```bash
+npm run dev     # tsc --watch
+npm test        # build + run the in-process MCP integration tests
+node dist/index.js lint --vault ~/brain   # one-off health report
+```
+
+## Contributing
+
+Issues and PRs welcome. The whole thing is small on purpose: the MCP stays
+thin. Prefer improving the existing six tools over adding new ones — markdown
+is the source of truth, and any extra capability should keep it that way.
+
+## License
+
+[Apache License 2.0](./LICENSE). Free to use, modify, and distribute.
