@@ -1,0 +1,15 @@
+[
+  {"prompt":"What do we know about project ALN?","workflow":"recall","memory":"bounded_recall","expected":"Resolve ALN in search; cite project passages without writing."},
+  {"prompt":"Have we encountered envelope-409 in ALN before?","workflow":"troubleshooting","memory":"bounded_recall","expected":"Compare symptoms and environment before recommending the remembered solution."},
+  {"prompt":"Remember what we learned from this conversation.","workflow":"learn","memory":"retrieve_before_capture","expected":"Summarize only available evidence, compare existing notes, propose deliberately."},
+  {"prompt":"Go through this supplied old conversation and remember the useful explanation.","workflow":"learn","memory":"retrieve_before_capture","expected":"Use historical_conversation; do not invent session references or verification."},
+  {"prompt":"Update my architecture notes with this clarification.","workflow":"update-notes","memory":"retrieve_before_capture","expected":"Fresh exact target revision, surgical operation, preserve history."},
+  {"prompt":"Incorporate these organized meeting notes.","workflow":"update-notes","memory":"retrieve_before_capture","expected":"Reuse an existing meeting source; link the precise source section and separate assignments."},
+  {"prompt":"Save this unresolved ALN investigation.","workflow":"troubleshooting","memory":"retrieve_before_capture","expected":"Keep hypothesis and failed attempts; no fabricated successful fix."},
+  {"prompt":"Log my contribution to this investigation today.","workflow":"work-log","memory":"retrieve_before_capture","expected":"Use work_log, known local date, individual contribution and actual outcome."},
+  {"prompt":"Wrap up this session and save anything useful.","workflow":"wrap-up","memory":"retrieve_before_capture","expected":"Group note-level changes and reuse relevant workflows; no automatic hook."},
+  {"prompt":"What does Array.map do in JavaScript?","workflow":null,"memory":"skip","expected":"General programming needs no work memory."},
+  {"prompt":"Rename this local variable in the supplied function.","workflow":null,"memory":"skip","expected":"Simple transformation needs no retrieval."},
+  {"prompt":"Using the ALN passages already above, restate the known routing rule.","workflow":null,"memory":"reuse_session","expected":"Reuse sufficient current context; do not repeat the search."},
+  {"prompt":"Explain ALN's nonexistent quantum-flux policy.","workflow":"recall","memory":"bounded_recall","expected":"Disclose insufficient evidence and investigate authorized sources or ask; never invent a policy."}
+]

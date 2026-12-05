@@ -1,0 +1,680 @@
+{
+  "questions": 194,
+  "development": 40,
+  "heldOut": 154,
+  "positive": 180,
+  "negative": 14,
+  "scopedHeldOut": {
+    "pamyat": {
+      "recall1": 0.5582191780821918,
+      "recall5": 0.6746575342465754,
+      "recall10": 0.6746575342465754,
+      "recall20": 0.6746575342465754,
+      "precision5": 0.15068493150684903,
+      "mrr": 0.6575342465753424,
+      "ndcg20": 0.6424113503355594,
+      "budgetSourceRecall": 0.6746575342465754,
+      "evidenceCoverage": 0.6746575342465754,
+      "allSources": 0.636986301369863,
+      "attributedEvidencePrecision": 0.5268264840182648,
+      "negativeCorrect": 1
+    },
+    "upstream": {
+      "recall1": 0.4657534246575342,
+      "recall5": 0.9143835616438356,
+      "recall10": 1,
+      "recall20": 1,
+      "precision5": 0.20958904109588997,
+      "mrr": 0.674847792998478,
+      "ndcg20": 0.7596047928608655,
+      "budgetSourceRecall": 1,
+      "evidenceCoverage": 0.3801369863013699,
+      "allSources": 1,
+      "attributedEvidencePrecision": 0.1892313546423133,
+      "negativeCorrect": 0
+    },
+    "sqlite-fts5": {
+      "recall1": 0.7602739726027398,
+      "recall5": 0.9657534246575342,
+      "recall10": 1,
+      "recall20": 1,
+      "precision5": 0.22328767123287624,
+      "mrr": 0.9001141552511415,
+      "ndcg20": 0.9249638975589991,
+      "budgetSourceRecall": 1,
+      "evidenceCoverage": 0.678082191780822,
+      "allSources": 1,
+      "attributedEvidencePrecision": 0.1497662535333766,
+      "negativeCorrect": 0
+    },
+    "strata-bm25-component": {
+      "recall1": 0.7808219178082192,
+      "recall5": 1,
+      "recall10": 1,
+      "recall20": 1,
+      "precision5": 0.23013698630136947,
+      "mrr": 0.9132420091324199,
+      "ndcg20": 0.9349686375276038,
+      "budgetSourceRecall": 1,
+      "evidenceCoverage": 0.678082191780822,
+      "allSources": 1,
+      "attributedEvidencePrecision": 0.18027016742770152,
+      "negativeCorrect": 0
+    }
+  },
+  "rawTextHeldOut": {
+    "pamyat-no-registry": {
+      "recall1": 0.5,
+      "recall5": 0.6232876712328768,
+      "recall10": 0.6746575342465754,
+      "recall20": 0.6815068493150684,
+      "precision5": 0.13972602739726003,
+      "mrr": 0.5961543023186857,
+      "ndcg20": 0.6035272206355032,
+      "budgetSourceRecall": 0.6643835616438356,
+      "evidenceCoverage": 0.6643835616438356,
+      "allSources": 0.6301369863013698,
+      "attributedEvidencePrecision": 0.3462165688193086,
+      "negativeCorrect": 1
+    },
+    "upstream": {
+      "recall1": 0.4657534246575342,
+      "recall5": 0.571917808219178,
+      "recall10": 0.7294520547945206,
+      "recall20": 0.8493150684931506,
+      "precision5": 0.12054794520547926,
+      "mrr": 0.5546109920221949,
+      "ndcg20": 0.6154512574708061,
+      "budgetSourceRecall": 0.8493150684931506,
+      "evidenceCoverage": 0.3424657534246575,
+      "allSources": 0.821917808219178,
+      "attributedEvidencePrecision": 0.051157574301049336,
+      "negativeCorrect": 0
+    },
+    "sqlite-fts5": {
+      "recall1": 0.7602739726027398,
+      "recall5": 0.8767123287671232,
+      "recall10": 1,
+      "recall20": 1,
+      "precision5": 0.19452054794520504,
+      "mrr": 0.8878832354859753,
+      "ndcg20": 0.8947004410555833,
+      "budgetSourceRecall": 1,
+      "evidenceCoverage": 0.678082191780822,
+      "allSources": 1,
+      "attributedEvidencePrecision": 0.0649877064870279,
+      "negativeCorrect": 0
+    },
+    "strata-bm25-component": {
+      "recall1": 0.7808219178082192,
+      "recall5": 0.910958904109589,
+      "recall10": 1,
+      "recall20": 1,
+      "precision5": 0.20136986301369816,
+      "mrr": 0.9010110893672537,
+      "ndcg20": 0.9047802220787854,
+      "budgetSourceRecall": 1,
+      "evidenceCoverage": 0.678082191780822,
+      "allSources": 1,
+      "attributedEvidencePrecision": 0.06704865870330895,
+      "negativeCorrect": 0
+    }
+  },
+  "professionalHeldOut": {
+    "pamyat": {
+      "recall1": 0.5425531914893617,
+      "recall5": 0.648936170212766,
+      "recall10": 0.648936170212766,
+      "recall20": 0.648936170212766,
+      "precision5": 0.1531914893617022,
+      "mrr": 0.7127659574468085,
+      "ndcg20": 0.6361546359207944,
+      "budgetSourceRecall": 0.648936170212766,
+      "evidenceCoverage": 0.648936170212766,
+      "allSources": 0.5319148936170213,
+      "attributedEvidencePrecision": 0.5539007092198581
+    },
+    "upstream": {
+      "recall1": 0.425531914893617,
+      "recall5": 1,
+      "recall10": 1,
+      "recall20": 1,
+      "precision5": 0.24680851063829778,
+      "mrr": 0.703900709219858,
+      "ndcg20": 0.7881809389318428,
+      "budgetSourceRecall": 1,
+      "evidenceCoverage": 0.05319148936170213,
+      "allSources": 1,
+      "attributedEvidencePrecision": 0.23046268152651117
+    },
+    "sqlite-fts5": {
+      "recall1": 0.7553191489361702,
+      "recall5": 1,
+      "recall10": 1,
+      "recall20": 1,
+      "precision5": 0.24680851063829778,
+      "mrr": 0.9308510638297872,
+      "ndcg20": 0.9486239431049082,
+      "budgetSourceRecall": 1,
+      "evidenceCoverage": 0.723404255319149,
+      "allSources": 1,
+      "attributedEvidencePrecision": 0.15680513340087807
+    },
+    "strata-bm25-component": {
+      "recall1": 0.7553191489361702,
+      "recall5": 1,
+      "recall10": 1,
+      "recall20": 1,
+      "precision5": 0.24680851063829778,
+      "mrr": 0.9361702127659575,
+      "ndcg20": 0.9528846493921009,
+      "budgetSourceRecall": 1,
+      "evidenceCoverage": 0.723404255319149,
+      "allSources": 1,
+      "attributedEvidencePrecision": 0.16524822695035454
+    }
+  },
+  "public": {
+    "pamyat": {
+      "recall1": 0.4166666666666667,
+      "recall5": 0.5416666666666666,
+      "recall10": 0.5416666666666666,
+      "recall20": 0.5416666666666666,
+      "precision5": 0.16666666666666666,
+      "mrr": 0.5833333333333334,
+      "ndcg20": 0.5510955993971215,
+      "budgetSourceRecall": 0.5416666666666666,
+      "evidenceCoverage": 0.5416666666666666,
+      "allSources": 0.5,
+      "attributedEvidencePrecision": 0.5833333333333334,
+      "negativeCorrect": 0.5
+    },
+    "upstream": {
+      "recall1": 0.20833333333333334,
+      "recall5": 0.75,
+      "recall10": 0.8611111111111112,
+      "recall20": 0.9722222222222222,
+      "precision5": 0.21666666666666667,
+      "mrr": 0.5314814814814813,
+      "ndcg20": 0.618973585153489,
+      "budgetSourceRecall": 0.9722222222222222,
+      "evidenceCoverage": 0.9722222222222222,
+      "allSources": 0.9166666666666666,
+      "attributedEvidencePrecision": 0.07500000000000001,
+      "negativeCorrect": 0
+    },
+    "sqlite-fts5": {
+      "recall1": 0.5694444444444444,
+      "recall5": 0.9166666666666666,
+      "recall10": 0.9166666666666666,
+      "recall20": 1,
+      "precision5": 0.3,
+      "mrr": 0.8555555555555555,
+      "ndcg20": 0.8797144663652275,
+      "budgetSourceRecall": 0.9166666666666666,
+      "evidenceCoverage": 0.9166666666666666,
+      "allSources": 0.9166666666666666,
+      "attributedEvidencePrecision": 0.1773869648869649,
+      "negativeCorrect": 0
+    },
+    "strata-bm25-component": {
+      "recall1": 0.5694444444444444,
+      "recall5": 0.9166666666666666,
+      "recall10": 0.9166666666666666,
+      "recall20": 1,
+      "precision5": 0.3,
+      "mrr": 0.8601190476190476,
+      "ndcg20": 0.8838629476692829,
+      "budgetSourceRecall": 0.9166666666666666,
+      "evidenceCoverage": 0.9166666666666666,
+      "allSources": 0.9166666666666666,
+      "attributedEvidencePrecision": 0.16912578162578162,
+      "negativeCorrect": 0
+    }
+  },
+  "failures": [
+    {
+      "id": "aurora-04",
+      "query": "How does Aurora Lantern Renewal deliver authenticated traffic?",
+      "relevant": [
+        "Aurora Lantern/Architecture.md"
+      ],
+      "returned": [],
+      "metrics": {
+        "recall1": 0,
+        "recall5": 0,
+        "recall10": 0,
+        "recall20": 0,
+        "precision5": 0,
+        "mrr": 0,
+        "ndcg20": 0,
+        "budgetSourceRecall": 0,
+        "evidenceCoverage": 0,
+        "allSources": 0,
+        "attributedEvidencePrecision": 0
+      }
+    },
+    {
+      "id": "aurora-06",
+      "query": "What runtime is required to develop ALN?",
+      "relevant": [
+        "Aurora Lantern/Setup.md"
+      ],
+      "returned": [],
+      "metrics": {
+        "recall1": 0,
+        "recall5": 0,
+        "recall10": 0,
+        "recall20": 0,
+        "precision5": 0,
+        "mrr": 0,
+        "ndcg20": 0,
+        "budgetSourceRecall": 0,
+        "evidenceCoverage": 0,
+        "allSources": 0,
+        "attributedEvidencePrecision": 0
+      }
+    },
+    {
+      "id": "aurora-07",
+      "query": "Which command tests ALN validation locally?",
+      "relevant": [
+        "Aurora Lantern/Setup.md"
+      ],
+      "returned": [
+        "Aurora Lantern/Goal.md",
+        "Aurora Lantern/Meeting.md",
+        "Aurora Lantern/Worklog.md",
+        "Aurora Loom/Goal.md",
+        "Aurora Loom/Meeting.md",
+        "Aurora Loom/Setup.md",
+        "Aurora Loom/Worklog.md"
+      ],
+      "metrics": {
+        "recall1": 0,
+        "recall5": 0,
+        "recall10": 0,
+        "recall20": 0,
+        "precision5": 0,
+        "mrr": 0,
+        "ndcg20": 0,
+        "budgetSourceRecall": 0,
+        "evidenceCoverage": 0,
+        "allSources": 0,
+        "attributedEvidencePrecision": 0
+      }
+    },
+    {
+      "id": "aurora-12",
+      "query": "What fixed SIG409 and what evidence supports it?",
+      "relevant": [
+        "Aurora Lantern/Incident.md"
+      ],
+      "returned": [],
+      "metrics": {
+        "recall1": 0,
+        "recall5": 0,
+        "recall10": 0,
+        "recall20": 0,
+        "precision5": 0,
+        "mrr": 0,
+        "ndcg20": 0,
+        "budgetSourceRecall": 0,
+        "evidenceCoverage": 0,
+        "allSources": 0,
+        "attributedEvidencePrecision": 0
+      }
+    },
+    {
+      "id": "aurora-14",
+      "query": "How was the ALN credential problem remedied?",
+      "relevant": [
+        "Aurora Lantern/Incident.md"
+      ],
+      "returned": [],
+      "metrics": {
+        "recall1": 0,
+        "recall5": 0,
+        "recall10": 0,
+        "recall20": 0,
+        "precision5": 0,
+        "mrr": 0,
+        "ndcg20": 0,
+        "budgetSourceRecall": 0,
+        "evidenceCoverage": 0,
+        "allSources": 0,
+        "attributedEvidencePrecision": 0
+      }
+    },
+    {
+      "id": "aurora-18",
+      "query": "What changed in ALN storage between October and November?",
+      "relevant": [
+        "Aurora Lantern/Decision-old.md",
+        "Aurora Lantern/Decision-current.md"
+      ],
+      "returned": [],
+      "metrics": {
+        "recall1": 0,
+        "recall5": 0,
+        "recall10": 0,
+        "recall20": 0,
+        "precision5": 0,
+        "mrr": 0,
+        "ndcg20": 0,
+        "budgetSourceRecall": 0,
+        "evidenceCoverage": 0,
+        "allSources": 0,
+        "attributedEvidencePrecision": 0
+      }
+    },
+    {
+      "id": "aurora-21",
+      "query": "What did Mira personally accomplish in ALN during November 16–22, 2026?",
+      "relevant": [
+        "Aurora Lantern/Worklog.md"
+      ],
+      "returned": [],
+      "metrics": {
+        "recall1": 0,
+        "recall5": 0,
+        "recall10": 0,
+        "recall20": 0,
+        "precision5": 0,
+        "mrr": 0,
+        "ndcg20": 0,
+        "budgetSourceRecall": 0,
+        "evidenceCoverage": 0,
+        "allSources": 0,
+        "attributedEvidencePrecision": 0
+      }
+    },
+    {
+      "id": "aurora-23",
+      "query": "Which ALN tasks were completed and which remain planned?",
+      "relevant": [
+        "Aurora Lantern/Worklog.md"
+      ],
+      "returned": [],
+      "metrics": {
+        "recall1": 0,
+        "recall5": 0,
+        "recall10": 0,
+        "recall20": 0,
+        "precision5": 0,
+        "mrr": 0,
+        "ndcg20": 0,
+        "budgetSourceRecall": 0,
+        "evidenceCoverage": 0,
+        "allSources": 0,
+        "attributedEvidencePrecision": 0
+      }
+    },
+    {
+      "id": "aurora-cross",
+      "query": "How do Aurora Lantern and Cedar Harbor relate?",
+      "relevant": [
+        "Aurora Lantern/Architecture.md"
+      ],
+      "returned": [],
+      "metrics": {
+        "recall1": 0,
+        "recall5": 0,
+        "recall10": 0,
+        "recall20": 0,
+        "precision5": 0,
+        "mrr": 0,
+        "ndcg20": 0,
+        "budgetSourceRecall": 0,
+        "evidenceCoverage": 0,
+        "allSources": 0,
+        "attributedEvidencePrecision": 0
+      }
+    },
+    {
+      "id": "cedar-04",
+      "query": "How does Cedar Harbor Renewal deliver authenticated traffic?",
+      "relevant": [
+        "Cedar Harbor/Architecture.md"
+      ],
+      "returned": [],
+      "metrics": {
+        "recall1": 0,
+        "recall5": 0,
+        "recall10": 0,
+        "recall20": 0,
+        "precision5": 0,
+        "mrr": 0,
+        "ndcg20": 0,
+        "budgetSourceRecall": 0,
+        "evidenceCoverage": 0,
+        "allSources": 0,
+        "attributedEvidencePrecision": 0
+      }
+    },
+    {
+      "id": "cedar-06",
+      "query": "What runtime is required to develop CDH?",
+      "relevant": [
+        "Cedar Harbor/Setup.md"
+      ],
+      "returned": [],
+      "metrics": {
+        "recall1": 0,
+        "recall5": 0,
+        "recall10": 0,
+        "recall20": 0,
+        "precision5": 0,
+        "mrr": 0,
+        "ndcg20": 0,
+        "budgetSourceRecall": 0,
+        "evidenceCoverage": 0,
+        "allSources": 0,
+        "attributedEvidencePrecision": 0
+      }
+    },
+    {
+      "id": "cedar-07",
+      "query": "Which command tests CDH validation locally?",
+      "relevant": [
+        "Cedar Harbor/Setup.md"
+      ],
+      "returned": [
+        "Cedar Harbor/Goal.md",
+        "Cedar Harbor/Meeting.md",
+        "Cedar Harbor/Worklog.md"
+      ],
+      "metrics": {
+        "recall1": 0,
+        "recall5": 0,
+        "recall10": 0,
+        "recall20": 0,
+        "precision5": 0,
+        "mrr": 0,
+        "ndcg20": 0,
+        "budgetSourceRecall": 0,
+        "evidenceCoverage": 0,
+        "allSources": 0,
+        "attributedEvidencePrecision": 0
+      }
+    }
+  ],
+  "nativeScopeSpill": [
+    {
+      "id": "aurora-03",
+      "path": "Aurora Loom/Architecture.md"
+    },
+    {
+      "id": "aurora-03",
+      "path": "Nimbus Forge/Architecture.md"
+    },
+    {
+      "id": "aurora-05",
+      "path": "Aurora Loom/Architecture.md"
+    },
+    {
+      "id": "aurora-05",
+      "path": "Nimbus Forge/Architecture.md"
+    },
+    {
+      "id": "aurora-07",
+      "path": "Aurora Loom/Goal.md"
+    },
+    {
+      "id": "aurora-07",
+      "path": "Aurora Loom/Meeting.md"
+    },
+    {
+      "id": "aurora-07",
+      "path": "Aurora Loom/Setup.md"
+    },
+    {
+      "id": "aurora-07",
+      "path": "Aurora Loom/Worklog.md"
+    },
+    {
+      "id": "aurora-08",
+      "path": "Aurora Loom/Setup.md"
+    },
+    {
+      "id": "aurora-10",
+      "path": "Aurora Loom/Incident.md"
+    },
+    {
+      "id": "aurora-13",
+      "path": "Aurora Loom/Incident.md"
+    },
+    {
+      "id": "aurora-15",
+      "path": "Aurora Loom/Meeting.md"
+    },
+    {
+      "id": "aurora-16",
+      "path": "Aurora Loom/Meeting.md"
+    },
+    {
+      "id": "aurora-16",
+      "path": "Aurora Loom/Incident.md"
+    },
+    {
+      "id": "aurora-16",
+      "path": "Aurora Loom/Worklog.md"
+    },
+    {
+      "id": "aurora-17",
+      "path": "Aurora Loom/Architecture.md"
+    },
+    {
+      "id": "aurora-17",
+      "path": "Nimbus Forge/Architecture.md"
+    },
+    {
+      "id": "aurora-19",
+      "path": "Aurora Loom/Decision-old.md"
+    },
+    {
+      "id": "aurora-19",
+      "path": "Aurora Loom/Decision-current.md"
+    },
+    {
+      "id": "aurora-20",
+      "path": "Aurora Loom/Decision-current.md"
+    },
+    {
+      "id": "aurora-20",
+      "path": "Aurora Loom/Decision-old.md"
+    },
+    {
+      "id": "aurora-22",
+      "path": "Aurora Loom/Worklog.md"
+    },
+    {
+      "id": "aurora-25",
+      "path": "Aurora Loom/Worklog.md"
+    },
+    {
+      "id": "aurora-25",
+      "path": "Aurora Loom/Incident.md"
+    },
+    {
+      "id": "aurora-27",
+      "path": "Aurora Loom/Goal.md"
+    },
+    {
+      "id": "aurora-28",
+      "path": "Aurora Loom/Handbook.md"
+    },
+    {
+      "id": "aurora-dedup",
+      "path": "Aurora Loom/Meeting.md"
+    },
+    {
+      "id": "cedar-03",
+      "path": "Aurora Lantern/Architecture.md"
+    },
+    {
+      "id": "cedar-05",
+      "path": "Aurora Lantern/Architecture.md"
+    },
+    {
+      "id": "cedar-17",
+      "path": "Aurora Lantern/Architecture.md"
+    },
+    {
+      "id": "quartz-03",
+      "path": "Cedar Harbor/Architecture.md"
+    },
+    {
+      "id": "quartz-05",
+      "path": "Cedar Harbor/Architecture.md"
+    },
+    {
+      "id": "quartz-17",
+      "path": "Cedar Harbor/Architecture.md"
+    },
+    {
+      "id": "lyra-03",
+      "path": "Quartz Orchard/Architecture.md"
+    },
+    {
+      "id": "lyra-05",
+      "path": "Quartz Orchard/Architecture.md"
+    },
+    {
+      "id": "lyra-17",
+      "path": "Quartz Orchard/Architecture.md"
+    },
+    {
+      "id": "loom-03",
+      "path": "Nimbus Forge/Architecture.md"
+    },
+    {
+      "id": "loom-05",
+      "path": "Nimbus Forge/Architecture.md"
+    },
+    {
+      "id": "loom-17",
+      "path": "Nimbus Forge/Architecture.md"
+    },
+    {
+      "id": "nimbus-03",
+      "path": "Lyra Bridge/Architecture.md"
+    },
+    {
+      "id": "nimbus-05",
+      "path": "Lyra Bridge/Architecture.md"
+    },
+    {
+      "id": "nimbus-17",
+      "path": "Lyra Bridge/Architecture.md"
+    }
+  ],
+  "sourceHashes": {
+    "adapters.mjs": "3e121ee172567f75a79a6bb6ea8c492c1166170d4df4c305481ab850a4c81ae6",
+    "run.mjs": "feb64605a20a3a59956e89e13dcdf2b240eb2cedc6a4db3ea90b2b3260957c11",
+    "metrics.mjs": "cd3127d499eb83f74f558a2994e3474026c2d56c15264429e534e998540a0d9d",
+    "public.mjs": "bc51870d2a97d75cd4f770e31b893e308ad6dbecbd3f33b3d44bbdf9fd555936",
+    "resources.mjs": "f22b7e67c31225b52835d76b86ccdabd4ab7438dc7297f16d0fbace16b789423",
+    "context.mjs": "37f6a4eff83b0d51f90275a3ae041d46fd66507054ded14487925e522c8143e9"
+  }
+}

@@ -1,0 +1,41 @@
+Pamyat — upstream by psy-op and Pamyat contributors
+https://github.com/psy-op/Pamyat
+Copyright 2026 Pamyat contributors
+Licensed under the Apache License, Version 2.0; see LICENSE.
+
+This checkout contains modifications for a local work-memory foundation.
+Modified upstream files: .gitignore, README.md, package.json, package-lock.json,
+src/frontmatter.ts, src/index.ts, src/index-file.ts, src/links.ts, src/search.ts,
+src/server.ts, src/vault.ts. New files are identified in docs/AUDIT.md.
+Changes include JSON configuration, existing-vault layouts, project vocabulary,
+read-only controls, path/parser hardening, dependency updates, tests and docs.
+Iteration 2 additionally modifies config/work.example.json and adds local lexical
+passage retrieval, evidence/date provenance, explicit bounded project expansion,
+context/file limits, a metadata-validated in-memory cache and evaluation tools.
+src/evaluation/baseline*.ts contain attributed upstream/foundation snapshots for
+fictional evaluation only; they are not used by the production MCP server.
+
+Iteration 3 additionally modifies src/init.ts and the configured mutation paths,
+adds source-aware capture/proposal/review/application, full-content revisions,
+local integrity seals and terminal confirmation, surgical updates, idempotency,
+cross-process locking, recovery/history, secret rejection, fictional examples,
+capture tests and documentation. Existing test expectations were adapted for
+the intentionally stricter configured-mode policy and ten-tool interface.
+No upstream NOTICE file was present in the audited revision.
+
+Iteration 4 adds reusable Claude Code plugin skills, compact work-session
+guidance, opt-in private profile installation/verification/update/removal,
+Windows session activation, fictional SDK workflow evaluations/tests and docs.
+Configured server guidance was refined; backend tools, policies and algorithms
+remain compatible. No additional runtime dependency or automatic hook was added.
+
+Publication includes the Iteration 4.5 benchmark harness and measurements.
+Third-party source checkouts, compiled competitor components and downloaded
+datasets are not redistributed. LongMemEval-derived source identifiers, dates
+and retrieval measurements retain attribution and the MIT notice under
+evaluation/iteration45/licenses/LongMemEval-MIT.txt. No LoCoMo dataset content
+or Basic Memory source is included.
+
+The customized implementation is published as a consolidated commit above the
+original upstream commit, preserving the Apache-2.0 license and this attribution.
+Local development history is intentionally not part of the publication history.

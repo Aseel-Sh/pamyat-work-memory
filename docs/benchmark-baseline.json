@@ -1,0 +1,445 @@
+{
+  "mode": "baseline",
+  "node": "v24.13.1",
+  "platform": "win32",
+  "reports": [
+    {
+      "notes": 100,
+      "coldMs": 35.5077,
+      "warmMs": [
+        19.023900000000026,
+        19.31020000000001,
+        18.82230000000004
+      ],
+      "warmMedianMs": 19.023900000000026,
+      "memoryMiB": {
+        "rssBefore": 62.2578125,
+        "rssAfter": 74.94140625,
+        "heapBefore": 9.991050720214844,
+        "heapAfter": 14.627876281738281,
+        "heapRetainedAfterGC": 10.698097229003906,
+        "maxRSS": 76.46875
+      },
+      "quality": {
+        "questions": 21,
+        "positiveQuestions": 17,
+        "recallAt5": 0.8529411764705882,
+        "precisionAt5": 0.20000000000000004,
+        "precisionOfReturnedAt5": 0.37549019607843137,
+        "mrrAt5": 0.7647058823529411,
+        "insufficientEvidenceAccuracy": 0
+      },
+      "results": [
+        [
+          "Aurora/Architecture.md",
+          "Cedar/Architecture.md",
+          "Aurora/Troubleshooting.md",
+          "Cedar/Decisions/current.md",
+          "Cedar/Decisions/old.md"
+        ],
+        [
+          "Cedar/Technical.md"
+        ],
+        [
+          "Aurora/Architecture.md",
+          "Cedar/Architecture.md",
+          "Other/Common.md"
+        ],
+        [
+          "Aurora/Meetings/2026-09-10.md",
+          "Other/Common.md",
+          "Aurora/Architecture.md",
+          "Aurora/Troubleshooting.md",
+          "Aurora/Worklog.md"
+        ],
+        [
+          "Aurora/Troubleshooting.md",
+          "Other/Common.md",
+          "Archive/note-00020.md",
+          "Archive/note-00021.md",
+          "Archive/note-00022.md"
+        ],
+        [
+          "Aurora/Long.md",
+          "Aurora/Meetings/2026-09-10.md",
+          "Cedar/Decisions/current.md",
+          "Cedar/Decisions/old.md",
+          "Cedar/Meetings/security.md"
+        ],
+        [
+          "Cedar/Technical.md",
+          "Other/Common.md"
+        ],
+        [
+          "Knowledge/Identifiers.md"
+        ],
+        [
+          "Aurora/Long.md",
+          "Aurora/Troubleshooting.md",
+          "Aurora/Meetings/2026-09-10.md",
+          "Cedar/Decisions/current.md",
+          "Archive/note-00020.md"
+        ],
+        [
+          "Cedar/Meetings/retention.md",
+          "Cedar/Meetings/security.md",
+          "Cedar/Technical.md",
+          "Aurora/Meetings/2026-09-10.md",
+          "Cedar/Architecture.md"
+        ],
+        [
+          "Aurora/Long.md",
+          "Aurora/Meetings/2026-09-10.md",
+          "Aurora/Troubleshooting.md",
+          "Other/Incidental.md",
+          "Archive/note-00020.md"
+        ],
+        [
+          "Aurora/Long.md",
+          "Other/Common.md",
+          "Cedar/Meetings/retention.md",
+          "Aurora/Worklog.md",
+          "Research/Speculation.md"
+        ],
+        [
+          "Knowledge/mTLS.md",
+          "Other/Common.md",
+          "Cedar/Technical.md",
+          "Quartz/Overview.md"
+        ],
+        [
+          "Other/Incidental.md",
+          "Research/Speculation.md",
+          "Aurora/Status.md",
+          "Cedar/Technical.md",
+          "Other/Status.md"
+        ],
+        [
+          "Aurora/Architecture.md",
+          "Cedar/Architecture.md"
+        ],
+        [
+          "Aurora/Architecture.md"
+        ],
+        [
+          "Quartz/Overview.md",
+          "Other/Common.md"
+        ],
+        [
+          "Other/Incidental.md"
+        ],
+        [
+          "Aurora/Long.md",
+          "Aurora/Troubleshooting.md",
+          "Aurora/Meetings/2026-09-10.md",
+          "Archive/note-00020.md",
+          "Archive/note-00021.md"
+        ],
+        [
+          "Archive/note-00020.md",
+          "Archive/note-00021.md",
+          "Archive/note-00022.md",
+          "Archive/note-00023.md",
+          "Archive/note-00024.md"
+        ],
+        [
+          "Other/Incidental.md"
+        ]
+      ],
+      "responseChars": [],
+      "excerptChars": []
+    },
+    {
+      "notes": 1000,
+      "coldMs": 203.12379999999996,
+      "warmMs": [
+        195.16419999999994,
+        174.99940000000015,
+        178.24530000000004
+      ],
+      "warmMedianMs": 178.24530000000004,
+      "memoryMiB": {
+        "rssBefore": 70.84375,
+        "rssAfter": 206.53515625,
+        "heapBefore": 10.060317993164062,
+        "heapAfter": 51.778236389160156,
+        "heapRetainedAfterGC": 11.126976013183594,
+        "maxRSS": 213.203125
+      },
+      "quality": {
+        "questions": 21,
+        "positiveQuestions": 17,
+        "recallAt5": 0.8529411764705882,
+        "precisionAt5": 0.20000000000000004,
+        "precisionOfReturnedAt5": 0.37549019607843137,
+        "mrrAt5": 0.7647058823529411,
+        "insufficientEvidenceAccuracy": 0
+      },
+      "results": [
+        [
+          "Aurora/Architecture.md",
+          "Cedar/Architecture.md",
+          "Aurora/Troubleshooting.md",
+          "Cedar/Decisions/current.md",
+          "Cedar/Decisions/old.md"
+        ],
+        [
+          "Cedar/Technical.md"
+        ],
+        [
+          "Aurora/Architecture.md",
+          "Cedar/Architecture.md",
+          "Other/Common.md"
+        ],
+        [
+          "Aurora/Meetings/2026-09-10.md",
+          "Other/Common.md",
+          "Aurora/Architecture.md",
+          "Aurora/Troubleshooting.md",
+          "Aurora/Worklog.md"
+        ],
+        [
+          "Aurora/Troubleshooting.md",
+          "Other/Common.md",
+          "Archive/note-00020.md",
+          "Archive/note-00021.md",
+          "Archive/note-00022.md"
+        ],
+        [
+          "Aurora/Long.md",
+          "Aurora/Meetings/2026-09-10.md",
+          "Cedar/Decisions/current.md",
+          "Cedar/Decisions/old.md",
+          "Cedar/Meetings/security.md"
+        ],
+        [
+          "Cedar/Technical.md",
+          "Other/Common.md"
+        ],
+        [
+          "Knowledge/Identifiers.md"
+        ],
+        [
+          "Aurora/Long.md",
+          "Aurora/Troubleshooting.md",
+          "Aurora/Meetings/2026-09-10.md",
+          "Cedar/Decisions/current.md",
+          "Archive/note-00020.md"
+        ],
+        [
+          "Cedar/Meetings/retention.md",
+          "Cedar/Meetings/security.md",
+          "Cedar/Technical.md",
+          "Aurora/Meetings/2026-09-10.md",
+          "Cedar/Architecture.md"
+        ],
+        [
+          "Aurora/Long.md",
+          "Aurora/Meetings/2026-09-10.md",
+          "Aurora/Troubleshooting.md",
+          "Other/Incidental.md",
+          "Archive/note-00020.md"
+        ],
+        [
+          "Aurora/Long.md",
+          "Other/Common.md",
+          "Cedar/Meetings/retention.md",
+          "Aurora/Worklog.md",
+          "Research/Speculation.md"
+        ],
+        [
+          "Knowledge/mTLS.md",
+          "Other/Common.md",
+          "Cedar/Technical.md",
+          "Quartz/Overview.md"
+        ],
+        [
+          "Other/Incidental.md",
+          "Research/Speculation.md",
+          "Aurora/Status.md",
+          "Cedar/Technical.md",
+          "Other/Status.md"
+        ],
+        [
+          "Aurora/Architecture.md",
+          "Cedar/Architecture.md"
+        ],
+        [
+          "Aurora/Architecture.md"
+        ],
+        [
+          "Quartz/Overview.md",
+          "Other/Common.md"
+        ],
+        [
+          "Other/Incidental.md"
+        ],
+        [
+          "Aurora/Long.md",
+          "Aurora/Troubleshooting.md",
+          "Aurora/Meetings/2026-09-10.md",
+          "Archive/note-00020.md",
+          "Archive/note-00021.md"
+        ],
+        [
+          "Archive/note-00020.md",
+          "Archive/note-00021.md",
+          "Archive/note-00022.md",
+          "Archive/note-00023.md",
+          "Archive/note-00024.md"
+        ],
+        [
+          "Other/Incidental.md"
+        ]
+      ],
+      "responseChars": [],
+      "excerptChars": []
+    },
+    {
+      "notes": 5000,
+      "coldMs": 976.9038,
+      "warmMs": [
+        878.9164000000001,
+        826.0859999999993,
+        854.0491999999995
+      ],
+      "warmMedianMs": 854.0491999999995,
+      "memoryMiB": {
+        "rssBefore": 70.3359375,
+        "rssAfter": 322.015625,
+        "heapBefore": 10.088386535644531,
+        "heapAfter": 137.47161865234375,
+        "heapRetainedAfterGC": 17.016036987304688,
+        "maxRSS": 322.81640625
+      },
+      "quality": {
+        "questions": 21,
+        "positiveQuestions": 17,
+        "recallAt5": 0.8529411764705882,
+        "precisionAt5": 0.20000000000000004,
+        "precisionOfReturnedAt5": 0.37549019607843137,
+        "mrrAt5": 0.7647058823529411,
+        "insufficientEvidenceAccuracy": 0
+      },
+      "results": [
+        [
+          "Aurora/Architecture.md",
+          "Cedar/Architecture.md",
+          "Aurora/Troubleshooting.md",
+          "Cedar/Decisions/current.md",
+          "Cedar/Decisions/old.md"
+        ],
+        [
+          "Cedar/Technical.md"
+        ],
+        [
+          "Aurora/Architecture.md",
+          "Cedar/Architecture.md",
+          "Other/Common.md"
+        ],
+        [
+          "Aurora/Meetings/2026-09-10.md",
+          "Other/Common.md",
+          "Aurora/Architecture.md",
+          "Aurora/Troubleshooting.md",
+          "Aurora/Worklog.md"
+        ],
+        [
+          "Aurora/Troubleshooting.md",
+          "Other/Common.md",
+          "Archive/note-00020.md",
+          "Archive/note-00021.md",
+          "Archive/note-00022.md"
+        ],
+        [
+          "Aurora/Long.md",
+          "Aurora/Meetings/2026-09-10.md",
+          "Cedar/Decisions/current.md",
+          "Cedar/Decisions/old.md",
+          "Cedar/Meetings/security.md"
+        ],
+        [
+          "Cedar/Technical.md",
+          "Other/Common.md"
+        ],
+        [
+          "Knowledge/Identifiers.md"
+        ],
+        [
+          "Aurora/Long.md",
+          "Aurora/Troubleshooting.md",
+          "Aurora/Meetings/2026-09-10.md",
+          "Cedar/Decisions/current.md",
+          "Archive/note-00020.md"
+        ],
+        [
+          "Cedar/Meetings/retention.md",
+          "Cedar/Meetings/security.md",
+          "Cedar/Technical.md",
+          "Aurora/Meetings/2026-09-10.md",
+          "Cedar/Architecture.md"
+        ],
+        [
+          "Aurora/Long.md",
+          "Aurora/Meetings/2026-09-10.md",
+          "Aurora/Troubleshooting.md",
+          "Other/Incidental.md",
+          "Archive/note-00020.md"
+        ],
+        [
+          "Aurora/Long.md",
+          "Other/Common.md",
+          "Cedar/Meetings/retention.md",
+          "Aurora/Worklog.md",
+          "Research/Speculation.md"
+        ],
+        [
+          "Knowledge/mTLS.md",
+          "Other/Common.md",
+          "Cedar/Technical.md",
+          "Quartz/Overview.md"
+        ],
+        [
+          "Other/Incidental.md",
+          "Research/Speculation.md",
+          "Aurora/Status.md",
+          "Cedar/Technical.md",
+          "Other/Status.md"
+        ],
+        [
+          "Aurora/Architecture.md",
+          "Cedar/Architecture.md"
+        ],
+        [
+          "Aurora/Architecture.md"
+        ],
+        [
+          "Quartz/Overview.md",
+          "Other/Common.md"
+        ],
+        [
+          "Other/Incidental.md"
+        ],
+        [
+          "Aurora/Long.md",
+          "Aurora/Troubleshooting.md",
+          "Aurora/Meetings/2026-09-10.md",
+          "Archive/note-00020.md",
+          "Archive/note-00021.md"
+        ],
+        [
+          "Archive/note-00020.md",
+          "Archive/note-00021.md",
+          "Archive/note-00022.md",
+          "Archive/note-00023.md",
+          "Archive/note-00024.md"
+        ],
+        [
+          "Other/Incidental.md"
+        ]
+      ],
+      "responseChars": [],
+      "excerptChars": []
+    }
+  ]
+}

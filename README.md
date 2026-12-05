@@ -1,5 +1,47 @@
 # Pamyat
 
+Public customized source: [Aseel-Sh/pamyat-work-memory](https://github.com/Aseel-Sh/pamyat-work-memory).
+The default `main` branch contains the completed implementation. See the
+[publication audit](docs/PUBLICATION.md) for sanitized history and attribution.
+
+> **Customized work-memory foundation.** This checkout extends upstream Pamyat
+> with local JSON configuration, existing-vault folder mappings, project
+> vocabulary, read-only defaults in configured mode, and security fixes.
+> Start with [work-laptop setup](docs/SETUP.md),
+> [audit and test results](docs/AUDIT.md),
+> [architecture decisions](docs/ARCHITECTURE.md), and
+> [security and limitations](docs/SECURITY.md).
+> Use Node.js >=22 for this checkout. For an existing vault, use
+> `serve --config config/work.local.json`; do not run `init` on it.
+> The quick start below describes the retained upstream workflow for new vaults.
+
+Iteration 2 adds local heading-aware retrieval, explicit evidence and dates,
+project-scoped/related search, context budgets and targeted passage expansion.
+See [retrieval interfaces](docs/RETRIEVAL.md) and
+[benchmark/evaluation results](docs/BENCHMARKS.md). No embedding service, AI API,
+database, background worker or automatic note capture is involved.
+
+Iteration 3 adds explicit source-aware capture and safe incremental updates.
+Configured writes use `capture` → `review` → `apply`, default to local operator
+review and require exact revisions. See the [capture guide](docs/CAPTURE.md)
+and [fictional before/after examples](docs/CAPTURE-EXAMPLES.md). Work-mode legacy
+write/log/rename cannot bypass this policy. Controlled automatic capture is
+explicitly opt-in; no session hooks or scraping are installed.
+
+Iteration 4 adds six reusable Claude Code skills and an explicit work-session
+Windows launcher. Start with the [everyday workflow/install guide](docs/WORKFLOWS.md)
+and [measured SDK traces](docs/WORKFLOW-EVALUATION.md). Existing retrieval/capture
+backends are reused. Work skills are not installed globally; prior user-scoped
+MCP registrations need deliberate review before personal use. No actual
+work-laptop configuration was changed, and actual Claude client acceptance remains.
+
+Iteration 4.5 adds a [competitive and product evaluation](docs/COMPETITIVE-EVALUATION.md)
+with broader frozen engineering/progress questions, public retrieval checks and
+fuller observable token overhead. It identifies retrieval/approval-friction limits;
+production architecture is unchanged. Response-token estimates are not total
+Claude usage. The development-only harness is under `evaluation/iteration45`
+and excluded from the production package.
+
 A personal **second brain that any LLM agent can read and maintain** through one
 shared MCP interface.
 
@@ -41,7 +83,7 @@ gets identical guidance with zero per-agent setup.
 
 ## Quick start
 
-You need [Node.js](https://nodejs.org) 18+. Three steps: install, make a vault,
+You need [Node.js](https://nodejs.org) 22+. Three steps: install, make a vault,
 point your agent at it.
 
 ```bash
@@ -106,6 +148,7 @@ over the env var).
 | `link`   | list backlinks, or rename a slug and rewrite every inbound `[[link]]`         |
 | `log`    | append a timestamped entry to `log.md`                                        |
 | `lint`   | health-check: broken links, orphans, stale stubs, duplicates, promotions     |
+| `projects` | list/resolve configured names, aliases, abbreviations and relationships |
 
 ## Vault layout
 

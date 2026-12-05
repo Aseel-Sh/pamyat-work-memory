@@ -1,0 +1,62 @@
+{
+  "vaultPath": "C:/Fictional/Obsidian Work Vault",
+  "readOnly": true,
+  "folders": {
+    "entity": "Work/Projects",
+    "concept": "Work/Knowledge",
+    "synthesis": "Work/Decisions",
+    "source": "Work/References",
+    "journal": "Work/Notes",
+    "profile": "Work/Context",
+    "schema": "Work/Context"
+  },
+  "indexPath": ".pamyat/index.md",
+  "logPath": ".pamyat/log.md",
+  "excludeFolders": ["Personal", "Archive/Private"],
+  "capture": {
+    "mode": "review",
+    "automaticOperations": [],
+    "proposalTtlMinutes": 1440,
+    "maxContentChars": 12000,
+    "maxAutoChars": 1500,
+    "maxSectionChars": 4000,
+    "maxPendingProposals": 200,
+    "categories": {
+      "project": {"type": "entity", "folder": "Work/Projects"},
+      "architecture": {"type": "synthesis", "folder": "Work/Architecture"},
+      "concept": {"type": "concept", "folder": "Work/Knowledge"},
+      "meeting": {"type": "source", "folder": "Work/Meetings"},
+      "workflow": {"type": "concept", "folder": "Work/Procedures"},
+      "troubleshooting": {"type": "synthesis", "folder": "Work/Troubleshooting"},
+      "question": {"type": "concept", "folder": "Work/Open Questions"},
+      "work_log": {"type": "journal", "folder": "Work/Contributions"},
+      "professional": {"type": "entity", "folder": "Work/Goals"}
+    }
+  },
+  "retrieval": {
+    "maxResults": 8,
+    "maxPassagesPerNote": 2,
+    "maxExcerptChars": 1200,
+    "maxContextChars": 16000,
+    "maxFileBytes": 1000000,
+    "maxCacheBytes": 32000000,
+    "maxRelatedDepth": 1,
+    "maxRelatedProjects": 5
+  },
+  "projects": [
+    {
+      "id": "aurora",
+      "name": "Aurora Lantern",
+      "aliases": ["Lantern Renewal"],
+      "abbreviations": ["ALN"],
+      "relationships": [{"type": "depends_on", "target": "cedar"}]
+    },
+    {
+      "id": "cedar",
+      "name": "Cedar Harbor",
+      "aliases": ["Harbor Foundation"],
+      "abbreviations": ["CDH"],
+      "relationships": []
+    }
+  ]
+}

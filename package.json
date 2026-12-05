@@ -1,7 +1,7 @@
 {
   "name": "pamyat",
   "version": "0.1.0",
-  "description": "A personal second brain that any LLM agent can read and maintain through one shared MCP interface.",
+  "description": "Customized local work-memory foundation based on Pamyat; see NOTICE and docs/AUDIT.md.",
   "license": "Apache-2.0",
   "author": "psy-op",
   "repository": {
@@ -17,17 +17,24 @@
     "pamyat": "dist/index.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "config/work.example.json",
+    "examples/fictional-vault",
+    "integrations/claude",
+    "docs",
+    "NOTICE"
   ],
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
     "start": "node dist/index.js",
     "test": "tsc && node --test \"dist/test/**/*.test.js\"",
+    "benchmark": "tsc && node --expose-gc dist/evaluation/benchmark.js",
+    "workflow-evaluation": "tsc && node dist/evaluation/workflows.js",
     "prepare": "tsc"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
   "keywords": [
     "mcp",
@@ -38,9 +45,9 @@
     "llm"
   ],
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.12.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "gray-matter": "^4.0.3",
-    "zod": "^3.23.8"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

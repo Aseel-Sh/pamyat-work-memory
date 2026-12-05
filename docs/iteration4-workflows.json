@@ -1,0 +1,113 @@
+{
+  "method": "Deterministic fictional SDK traces; local approval simulated through the trusted engine only in this test harness. No Claude client/model ran.",
+  "units": "JSON.stringify(CallToolResult).length UTF-16 characters; UTF-8 bytes reported separately. Tokens estimated as ceil(chars/4), not tokenizer/billing counts. Handshake, discovery, model reasoning, requests and skill loading excluded from response totals.",
+  "node": "v24.13.1",
+  "platform": "win32",
+  "persistentInstructionChars": 2354,
+  "estimatedPersistentTokensCharsDiv4": 589,
+  "skillChars": {
+    "learn": 1554,
+    "recall": 1354,
+    "troubleshooting": 1775,
+    "update-notes": 1781,
+    "work-log": 1681,
+    "wrap-up": 1482
+  },
+  "reports": [
+    {
+      "name": "simple-project-recall",
+      "mcpCalls": 1,
+      "tools": [
+        "search"
+      ],
+      "serializedResponseChars": 1665,
+      "serializedResponseBytesUTF8": 1665,
+      "toolTextChars": 1472,
+      "estimatedResponseTokensCharsDiv4": 417,
+      "argumentChars": 126,
+      "simulatedLocalConfirmations": 0
+    },
+    {
+      "name": "previous-troubleshooting-recall",
+      "mcpCalls": 2,
+      "tools": [
+        "search",
+        "read"
+      ],
+      "serializedResponseChars": 2842,
+      "serializedResponseBytesUTF8": 2842,
+      "toolTextChars": 2522,
+      "estimatedResponseTokensCharsDiv4": 711,
+      "argumentChars": 340,
+      "simulatedLocalConfirmations": 0
+    },
+    {
+      "name": "new-project-fact",
+      "mcpCalls": 3,
+      "tools": [
+        "search",
+        "capture",
+        "apply"
+      ],
+      "serializedResponseChars": 2805,
+      "serializedResponseBytesUTF8": 2805,
+      "toolTextChars": 2505,
+      "estimatedResponseTokensCharsDiv4": 702,
+      "argumentChars": 739,
+      "simulatedLocalConfirmations": 1
+    },
+    {
+      "name": "existing-note-update",
+      "mcpCalls": 4,
+      "tools": [
+        "search",
+        "read",
+        "capture",
+        "apply"
+      ],
+      "serializedResponseChars": 4163,
+      "serializedResponseBytesUTF8": 4163,
+      "toolTextChars": 3692,
+      "estimatedResponseTokensCharsDiv4": 1041,
+      "argumentChars": 936,
+      "simulatedLocalConfirmations": 1
+    },
+    {
+      "name": "organized-meeting",
+      "mcpCalls": 6,
+      "tools": [
+        "search",
+        "read",
+        "search",
+        "read",
+        "capture",
+        "apply"
+      ],
+      "serializedResponseChars": 8240,
+      "serializedResponseBytesUTF8": 8240,
+      "toolTextChars": 7320,
+      "estimatedResponseTokensCharsDiv4": 2060,
+      "argumentChars": 1509,
+      "simulatedLocalConfirmations": 1
+    },
+    {
+      "name": "session-wrap-up",
+      "mcpCalls": 7,
+      "tools": [
+        "search",
+        "read",
+        "capture",
+        "search",
+        "capture",
+        "apply",
+        "apply"
+      ],
+      "serializedResponseChars": 8916,
+      "serializedResponseBytesUTF8": 8916,
+      "toolTextChars": 8018,
+      "estimatedResponseTokensCharsDiv4": 2229,
+      "argumentChars": 2016,
+      "simulatedLocalConfirmations": 2
+    }
+  ]
+}

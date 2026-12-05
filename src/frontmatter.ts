@@ -1,3 +1,4 @@
+// Modified to reject executable frontmatter engines; see docs/AUDIT.md.
 import matter from "gray-matter";
 
 /** The four memory tiers. See PLAN.md → "Tiered memory". */
@@ -43,6 +44,9 @@ export interface Frontmatter {
 export interface ParsedPage {
   frontmatter: Frontmatter;
   body: string;
+  /** Original metadata only: never present generated dates as evidence. */
+  rawMetadata?: Record<string, unknown>;
+  bodyStartLine?: number;
 }
 
 export function today(): string {
@@ -72,7 +76,14 @@ function asStringArray(value: unknown): string[] {
  * hand-edited page — lint surfaces anything off.
  */
 export function parsePage(raw: string, fallbackId: string): ParsedPage {
-  const parsed = matter(raw);
+  // gray-matter otherwise dispatches ---javascript to an eval-based engine.
+  const opening = raw.replace(/^\uFEFF/, "").match(/^---([^\r\n]*)/);
+  if (opening && !["", "yaml", "json"].includes(opening[1].trim())) {
+    throw new Error(`Unsupported frontmatter language in ${fallbackId}; only YAML and JSON are allowed.`);
+  }
+  // Disable gray-matter's unbounded global content cache. It caches before
+  // parsing, so a failed parse can otherwise appear valid on the next read.
+  const parsed = matter(raw, {});
   const data = parsed.data ?? {};
 
   const type = (TYPES as readonly string[]).includes(data.type)
@@ -99,7 +110,11 @@ export function parsePage(raw: string, fallbackId: string): ParsedPage {
     updated: typeof data.updated === "string" ? data.updated : today(),
   };
 
-  return { frontmatter, body: parsed.content.trim() };
+  const trimmed = parsed.content.trim();
+  const contentOffset = raw.length - parsed.content.length;
+  const leadingOffset = parsed.content.length - parsed.content.trimStart().length;
+  const bodyStartLine = raw.slice(0, contentOffset + leadingOffset).split(/\r?\n/).length;
+  return { frontmatter, body: trimmed, rawMetadata: { ...data }, bodyStartLine };
 }
 
 function inferTier(type: PageType): Tier {

@@ -1,0 +1,57 @@
+{
+  "basic-memory": {
+    "repository": "https://github.com/basicmachines-co/basic-memory",
+    "commit": "3a7b15366e66a7ded73f0705b28b17293a3ae65a",
+    "license": "AGPL-3.0-or-later"
+  },
+  "strata": {
+    "repository": "https://github.com/kytheros/strata",
+    "commit": "55e60bbf1c67821dd4f867d92d38abaec589fe9d",
+    "license": "Apache-2.0",
+    "components": {
+      "src/config.ts": "a1efdd909987c01b508829f198ad6e9387baaf926c515d136e17657fbc14e5a8",
+      "src/indexing/bm25.ts": "d3a1a0428a5a6d0709d9b38e3fb5868f3ad899e719d1ea274fb8165865e8d533",
+      "src/indexing/tokenizer.ts": "7838e19c0d5cbc3bbb6e4df08c31851c0a17760f2b4942fd3c98d34d1cc744fa",
+      "src/utils/stemmer.ts": "1ddd6a902c8a3e2f43b963f955f61301e4dddd6b38eeda2bb152c7bc2ee7bf8b"
+    }
+  },
+  "upstream": {
+    "repository": "https://github.com/psy-op/Pamyat",
+    "commit": "21b5b43bf6a5b72d3d1cc159086094dde257177b",
+    "license": "Apache-2.0",
+    "components": {
+      "src/search.ts": "a83d8e2aaa84b437cc9dc12c1049b6dfe4625b14ad25e04e5a65fcdead66d8e0"
+    }
+  },
+  "claude-mem": {
+    "repository": "https://github.com/thedotmack/claude-mem",
+    "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+    "license": "Apache-2.0"
+  },
+  "mem0": {
+    "repository": "https://github.com/mem0ai/mem0",
+    "commit": "cae3d8cda89437863e047a311688d7f44cceef60",
+    "license": "Apache-2.0"
+  },
+  "mempalace": {
+    "repository": "https://github.com/mempalace/mempalace",
+    "commit": "b55134ee619b8b6bc8330183f88cc99112745a89",
+    "license": "MIT"
+  },
+  "longmemeval": {
+    "repository": "https://github.com/xiaowu0162/LongMemEval",
+    "commit": "9e0b455f4ef0e2ab8f2e582289761153549043fc",
+    "license": "MIT"
+  },
+  "locomo": {
+    "repository": "https://github.com/snap-research/LoCoMo",
+    "commit": "3eb6f2c585f5e1699204e3c3bdf7adc5c28cb376",
+    "license": "CC-BY-NC-4.0"
+  },
+  "publicDataset": {
+    "repository": "https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned",
+    "revision": "98d7416c24c778c2fee6e6f3006e7a073259d48f",
+    "file": "longmemeval_s_cleaned.json",
+    "sha256": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442"
+  }
+}

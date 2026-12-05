@@ -1,3 +1,4 @@
+# Modified for local work-memory configuration; see NOTICE.
 # Dependencies & build output
 node_modules/
 dist/
@@ -12,6 +13,10 @@ Thumbs.db
 .env
 .env.*
 *.local
+*.local.json
+.mcp.json
+.serena/
+.pamyat/
 
 # Editor
 .vscode/
@@ -21,3 +26,4 @@ Thumbs.db
 test-vault/
 *.vault.local/
 brain/
+.benchmark-cache/

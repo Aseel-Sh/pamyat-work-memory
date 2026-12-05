@@ -1,3 +1,4 @@
+// Modified to honor the configured bookkeeping path; see docs/AUDIT.md.
 import { Vault, LoadedPage } from "./vault.js";
 import { PageType, TYPES } from "./frontmatter.js";
 
@@ -80,5 +81,5 @@ export async function rebuildIndex(vault: Vault, pages?: LoadedPage[]): Promise<
     lines.push("");
   }
 
-  await vault.writeRawFile("index.md", lines.join("\n").trimEnd() + "\n");
+  await vault.writeRawFile(vault.indexPath, lines.join("\n").trimEnd() + "\n");
 }

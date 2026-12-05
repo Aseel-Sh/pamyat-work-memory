@@ -1,0 +1,22 @@
+{
+  "scope": "Pure query compiler executed from pinned source via AST; no Basic Memory package import, database, ingestion, relaxed retry, telemetry or full retrieval test. This is not a Basic Memory benchmark score.",
+  "sourceSHA256": "58e26b17338e9a8575a552470a456b33f95e43547994f67282154deba2181cf7",
+  "cases": [
+    {
+      "query": "When did Mira implement isolated validation tests?",
+      "prepared": "When* AND did* AND Mira* AND implement* AND isolated* AND validation* AND tests*"
+    },
+    {
+      "query": "SIG409 cache",
+      "prepared": "SIG409* AND cache*"
+    },
+    {
+      "query": "config.json",
+      "prepared": "\"config.json\"*"
+    },
+    {
+      "query": "\"durable disk queue\"",
+      "prepared": "\"durable disk queue\"*"
+    }
+  ]
+}

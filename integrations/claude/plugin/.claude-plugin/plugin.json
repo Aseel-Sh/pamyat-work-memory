@@ -1,0 +1,6 @@
+{
+  "name": "pamyat",
+  "version": "0.4.0",
+  "description": "Work-session recall and deliberate capture through an existing local Pamyat MCP server.",
+  "license": "Apache-2.0"
+}

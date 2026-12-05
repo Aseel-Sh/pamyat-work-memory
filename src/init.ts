@@ -1,3 +1,4 @@
+// Modified to refuse legacy reinitialization of a capture-managed work vault.
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { Vault, expandHome } from "./vault.js";
@@ -149,6 +150,7 @@ export interface InitResult {
 /** Scaffold a fresh vault. Idempotent: won't clobber an existing schema.md. */
 export async function initVault(target: string): Promise<InitResult> {
   const root = path.resolve(expandHome(target));
+  if (await exists(root)) await Vault.open(root); // refuses existing capture-managed work roots
   await fs.mkdir(root, { recursive: true });
 
   for (const d of DIRS) {

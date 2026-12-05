@@ -1,3 +1,5 @@
+// Modified to preserve existing folders and reject ambiguous mutations; see docs/AUDIT.md.
+import path from "node:path";
 import { Vault, LoadedPage } from "./vault.js";
 
 /**
@@ -51,6 +53,7 @@ export async function renamePage(
   fromId: string,
   toId: string
 ): Promise<{ rewritten: string[]; movedTo: string }> {
+  vault.assertWritable();
   const page = await vault.load(fromId);
   if (!page) throw new Error(`No page with id "${fromId}".`);
   if (await vault.findById(toId)) {
@@ -58,9 +61,12 @@ export async function renamePage(
   }
 
   const all = await vault.loadAll();
+  if (new Set(all.map((p) => p.id)).size !== all.length) {
+    throw new Error("Rename requires unique filenames across the vault; duplicate basenames make link rewriting ambiguous.");
+  }
 
   // 1. Write the renamed page (new id + filename), then delete the old file.
-  const newRelPath = vault.defaultRelPath(page.frontmatter.type, toId);
+  const newRelPath = path.posix.join(path.posix.dirname(page.relPath), `${toId}.md`);
   await vault.writePage({
     frontmatter: { ...page.frontmatter, id: toId },
     body: page.body,
