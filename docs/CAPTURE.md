@@ -386,3 +386,11 @@ also guards before/after/source snapshots and candidate previews. It can have
 false positives and cannot detect all secrets or confidential information.
 Sanitize material rather than weakening the detector or inventing provenance.
 See [SECURITY.md](SECURITY.md) and [CAPTURE-EXAMPLES.md](CAPTURE-EXAMPLES.md).
+
+## Iteration 5.5 model preview
+
+MCP capture now returns sealed proposal metadata and risks without echoing the
+submitted source, capture time and full diff. Call review with its exact id if the
+model needs those details. Independent local review always displays the complete
+source/diff and requires the unchanged fingerprint. No approval or source validation
+is skipped. See [efficiency results and tradeoffs](ITERATION-5.5.md).

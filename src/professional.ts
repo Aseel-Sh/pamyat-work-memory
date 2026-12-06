@@ -1,4 +1,5 @@
 /** Deterministic read-only professional inventories. No prose generation or write side effects. */
+import { compactProfessionalPage } from "./compact.js";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { Vault } from "./vault.js";
@@ -11,6 +12,7 @@ import { resolveProject } from "./config.js";
 import { assertNoSecrets } from "./secrets.js";
 
 const querySchema = z.object({
+  format:z.enum(["full","compact"]).optional(),
   action: z.enum(["report", "goals", "resolve", "evidence"]),
   from: eventDate.optional(), to: eventDate.optional(),
   period: z.enum(["weekly", "monthly", "quarterly", "custom"]).optional(), anchor: eventDate.optional(),
@@ -169,11 +171,14 @@ export async function professionalInventory(vault: Vault, input: unknown) {
   const out = { status: "ok", draft: true, range, audience: q.audience, snapshot, total: outputRows.length,
     counts: { contributions: rows.length, statuses }, completeness, pageComplete: false, nextCursor: null as string | null, items: [] as Row[] };
   const budget = Math.min(maxContextChars ?? vault.limits.maxContextChars, vault.limits.maxContextChars);
+  const encoded=()=>q.format==="compact"?compactProfessionalPage(out,!!cursor):out;
   let end = offset;
   const update = () => { out.pageComplete = end === outputRows.length; out.nextCursor = out.pageComplete ? null : Buffer.from(JSON.stringify({ snapshot, queryHash, offset: end })).toString("base64url"); };
-  while (end < outputRows.length && out.items.length < limit) { out.items.push(outputRows[end]); end++; update(); if (JSON.stringify(out).length > budget) { out.items.pop(); end--; break; } }
+  while (end < outputRows.length && out.items.length < limit) { out.items.push(outputRows[end]); end++; update(); if (JSON.stringify(encoded()).length > budget) { out.items.pop(); end--; break; } }
   update();
-  if (JSON.stringify(out).length > budget || !out.items.length && end < outputRows.length) return { status: "budget_too_small", message: "Inventory metadata or one item does not fit. Increase the configured budget or use targeted evidence/filters." };
+  if (JSON.stringify(encoded()).length > budget || !out.items.length && end < outputRows.length) return { status: "budget_too_small", message: "Inventory metadata or one item does not fit. Increase the configured budget or use targeted evidence/filters." };
   // Counts describe complete selected identities, never a count of event records or inferred delivery impact.
   return out;
 }
+
+export async function professionalResponse(vault:Vault,input:unknown){const page=await professionalInventory(vault,input);const q=querySchema.parse(input);return q.format==="compact"&&"items" in page?compactProfessionalPage(page,!!q.cursor):page;}

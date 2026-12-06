@@ -48,6 +48,9 @@ using the existing contribution histories, complete inventories and reviewed wri
 See [fictional examples](docs/PROFESSIONAL-EXAMPLES.md) and [measurements](docs/ITERATION-5.md).
 Reports are read-only by default; no automatic sending, saving or scheduled work.
 
+Iteration 5.5 adds [lossless context optimizations](docs/ITERATION-5.5.md), preserving
+full evidence inspection, existing storage/retrieval and independent review.
+
 A personal **second brain that any LLM agent can read and maintain** through one
 shared MCP interface.
 

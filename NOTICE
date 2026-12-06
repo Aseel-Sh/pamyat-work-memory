@@ -43,3 +43,8 @@ distinct mirrored citations; adds three conditional professional skills and fict
 multi-month examples/evaluations; and uses existing reviewed capture for saved drafts.
 The production dependency set is unchanged. Upstream Apache-2.0 licensing and legacy
 behavior remain. No external AI service, database, automatic capture or scheduled reporting is added.
+
+Iteration 5.5 reduces model-facing capture echoes, adds opt-in lossless professional
+page defaults/metadata references, separates conditional mutation references and
+operator-only templates, and tests equivalence without changing ranking or storage.
+Full detailed inspection, identifiers, validation and local review remain available.

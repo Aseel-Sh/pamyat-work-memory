@@ -289,3 +289,13 @@ are disclosed rather than silently migrated. No performance reporting is impleme
 
 See [professional workflows](PROFESSIONAL.md) for complete paginated inventories,
 read-only drafts, optional templates, explicit saving and evidence gaps.
+
+## Iteration 5.5 efficiency update
+
+See [lossless context measurements](ITERATION-5.5.md). Professional clients can request
+format compact: retain first-page metadata and apply itemDefaults unless overridden.
+Full format remains available. Capture replies omit echoed source/diff; review retrieves
+a detailed preview and local review always displays the full source/diff. Update the
+owned private profile: command templates now live in operator.md, opened by the
+operator on demand, rather than the ordinary coding prompt. Never run approval
+through the model or treat a compact preview as authorization.

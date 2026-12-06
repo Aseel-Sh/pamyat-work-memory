@@ -1,4 +1,5 @@
 // Modified for work configuration and project discovery; see docs/AUDIT.md.
+import { compactProposal } from "./compact.js";
 import { DEFAULT_CATEGORIES, resolveProject } from "./config.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
@@ -11,7 +12,7 @@ import { lint } from "./lint.js";
 import { backlinksTo, renamePage } from "./links.js";
 import { SERVER_INSTRUCTIONS } from "./instructions.js";
 import { enumerateContributions } from "./contributions.js";
-import { professionalInventory } from "./professional.js";
+import { professionalResponse as professionalInventory } from "./professional.js";
 import { CaptureEngine } from "./capture.js";
 import { boundedCaptureResult, capturePolicy, HASH } from "./capture-model.js";
 import { revision } from "./retrieval.js";
@@ -53,7 +54,7 @@ export function createServer(vault: Vault): McpServer {
       title: "Propose reusable knowledge",
       description: "Prepare one sourced note change after candidate comparison. Read the capture skill schema first; local review is the default.",
       inputSchema: { request: z.unknown().describe("Structured capture per schema.md: title/content/category, projects, source/evidence/state, operation/target, optional contribution. No approval fields.") },
-    }, async ({ request }) => result(await capture.capture(request)));
+    }, async ({ request }) => result(compactProposal(await capture.capture(request))));
     server.registerTool("review", {
       title: "Inspect a capture proposal",
       description: "Inspect an exact sealed proposal/diff. Grants no approval.",

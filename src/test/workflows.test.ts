@@ -163,7 +163,7 @@ test("private installation, verification, update and removal preserve local conf
   await installProfile(destination, config); await verifyProfile(destination);
   const mcp = JSON.parse(await fs.readFile(path.join(destination, "mcp.json"), "utf8"));
   assert.deepEqual(Object.keys(mcp.mcpServers), ["pamyat-work"]); assert.equal(mcp.mcpServers["pamyat-work"].args.at(-1), config);
-  const prompt = await fs.readFile(path.join(destination, "session.md"), "utf8"); assert.ok(prompt.includes(psLiteral(config))); assert.ok(prompt.includes("& '"));
+  const prompt = await fs.readFile(path.join(destination, "session.md"), "utf8"); assert.ok(!prompt.includes(psLiteral(config))); const operator=await fs.readFile(path.join(destination,"operator.md"),"utf8"); assert.ok(operator.includes(psLiteral(config))); assert.ok(operator.includes("& '"));
   await assert.rejects(installProfile(destination, config), /not empty/);
   await fs.writeFile(path.join(destination, "private-user-file.txt"), "Do not delete.");
   await assert.rejects(removeProfile(destination), /added or missing/); await assert.rejects(installProfile(destination, config, true), /added or missing/);

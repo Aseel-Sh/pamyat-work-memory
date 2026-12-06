@@ -34,7 +34,7 @@ async function filesUnder(root: string, prefix = ""): Promise<string[]> {
   return result.sort();
 }
 function ownedPath(rel: string): boolean {
-  return ["mcp.json", "session.md", "Start-PamyatWork.ps1"].includes(rel) ||
+  return ["mcp.json", "session.md", "operator.md", "Start-PamyatWork.ps1"].includes(rel) ||
     /^plugin\/(?:[a-zA-Z0-9_.-]+\/)*[a-zA-Z0-9_.-]+$/.test(rel) && !rel.split("/").some((part) => part === "." || part === "..");
 }
 export async function verifyProfile(destination: string): Promise<Manifest> {
@@ -64,7 +64,8 @@ async function generated(config: string): Promise<Record<string, string>> {
   const entry = path.join(checkout, "dist/index.js");
   const command = `& ${psLiteral(process.execPath)} ${psLiteral(entry)} capture-review '<proposal-id>' --config ${psLiteral(config)} --approve`;
   const queue = `& ${psLiteral(process.execPath)} ${psLiteral(entry)} capture-queue '<id-1>' '<id-2>' --config ${psLiteral(config)}`;
-  result["session.md"] = await fs.readFile(path.join(integration, "work-memory.md"), "utf8") +
+  result["session.md"] = await fs.readFile(path.join(integration, "work-memory.md"), "utf8");
+  result["operator.md"] =
     `\n## Operator commands (never execute through Claude)\nReplace only ids; operator reviews each diff/fingerprint independently.\n\`\`\`powershell\n${command}\n${queue}\n\`\`\`\n`;
   result["mcp.json"] = JSON.stringify({ mcpServers: { "pamyat-work": { type: "stdio", command: process.execPath,
     args: [entry, "serve", "--config", config] } } }, null, 2) + "\n";

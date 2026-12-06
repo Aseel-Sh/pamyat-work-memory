@@ -180,3 +180,13 @@ No live work-laptop configuration or public push is performed by this iteration.
 
 See [fictional reports](PROFESSIONAL-EXAMPLES.md), [measurements](ITERATION-5.md), and
 the inspectable [fictional vault](../examples/professional-vault).
+
+## Iteration 5.5 efficiency update
+
+See [lossless context measurements](ITERATION-5.5.md). Professional clients can request
+format compact: retain first-page metadata and apply itemDefaults unless overridden.
+Full format remains available. Capture replies omit echoed source/diff; review retrieves
+a detailed preview and local review always displays the full source/diff. Update the
+owned private profile: command templates now live in operator.md, opened by the
+operator on demand, rather than the ordinary coding prompt. Never run approval
+through the model or treat a compact preview as authorization.
