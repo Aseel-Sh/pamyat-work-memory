@@ -209,3 +209,57 @@ See [CAPTURE.md](CAPTURE.md) for exact policy, CLI and recovery instructions.
 
 Review [WORKFLOWS.md](WORKFLOWS.md) for the exact activation/personal-session
 transition, operator commands and manual client acceptance checklist.
+
+## Iteration 4.6 boundaries
+
+All five submitted review findings were reproduced before correction; see
+[the report](ITERATION-4.6.md). Surgical replacement removes obsolete internal
+markers, rejects partial managed records and preserves structured contribution
+history. Source excerpts must occur inside the claimed heading. Exact blank/fence/
+long-line spans and mixed evidence records are regression tested. Profile install
+and verification reject profile/config placement inside the resolved vault.
+Directly placing arbitrary private Markdown inside a vault remains an operator
+risk; profiles do not sandbox direct filesystem access. Keep private config outside
+the vault even when its JSON extension would normally avoid indexing.
+
+The interactive queue escapes terminal controls in untrusted preview strings and
+refuses non-TTY input. Exact approval/rejection receipts bind a sealed proposal;
+expiry, policy, read-only mode, revisions, locking and recovery still apply.
+An unrestricted same-user agent can manufacture a terminal or access keys; TTY
+checks and instructions are not authentication. Use an independent terminal and
+appropriate client/file permissions. Rejected receipts do not authorize anything.
+
+Professional identities, evidence labels and outcome dates are submitted data,
+not authenticated attestations. Unknown dates, malformed records, legacy logs and
+exclusions prevent claims of complete authoritative reporting. Pagination detects
+changed snapshots but cannot provide an atomic vault-wide read under concurrent
+external edits. New benchmarks use fictional data only; competitor checkouts,
+private configs, caches, downloaded corpora, environments and keys remain ignored.
+Iteration 4.6 is committed locally only; publication must use the separate sanitized
+history workflow. No new telemetry, AI API, runtime service or production dependency.
+
+## Iteration 5 professional boundaries
+
+The professional MCP tool is read-only, uses the same vault exclusions/limits, and
+creates no bookkeeping or saved reports. Goal/report changes require exact sealed
+reviewed capture; no model boolean, chat agreement, record text or origin authenticates
+approval. AI-suggested goals need explicit recorded agreement before active/paused/
+completed states, and local operator review still applies. Manual Markdown assertions
+are not authenticated work evidence. Missing, conflicting and legacy data cannot
+establish authoritative report coverage.
+
+Source spans and bounded parsers are shared between contributions/goals. Reserved
+record fences are rejected across submitted text fields, including nested goal titles,
+contribution descriptions and rationales, preventing rendered text from smuggling
+unvalidated professional records. Canonical record readers also ignore structured
+examples inside outer code fences. Existing secret, path, source revision, read-only,
+recovery and single-note transaction checks remain. Manager-mode narrative withholding
+reduces unnecessary detail; it does not detect every sensitive fact or guarantee model
+redaction. Internal paths/ids and feedback should remain in a private draft appendix
+until explicitly appropriate for sharing. No message-sending tool is added.
+
+Fictional injection records test backend data/write boundaries and static skill
+guidance, not real Claude instruction obedience. Same-user unrestricted file/terminal
+access remains outside this trust boundary. Professional feedback/assessment records
+can be sensitive: use approved device/client policies and exclusions for real deployment.
+The original local history remains unsanitized; do not push it to the public remote.

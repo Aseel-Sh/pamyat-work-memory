@@ -1,6 +1,6 @@
 # Everyday work memory in Claude Code (Iteration 4)
 
-Use an explicit work session with the six reusable skills below. You can speak
+Use an explicit work session with the nine reusable skills below. You can speak
 naturally; you do not need to name MCP tools or construct capture JSON. Only
 requested capture proposes changes. Recall is read-only.
 
@@ -12,6 +12,9 @@ requested capture proposes changes. Recall is read-only.
 | troubleshooting | Have we seen this ALN error? Save this unresolved investigation. | `/pamyat:troubleshooting ALN envelope-409` |
 | work-log | Log my contribution to this investigation today. | `/pamyat:work-log this investigation` |
 | wrap-up | Wrap up this session and save anything useful. | `/pamyat:wrap-up` |
+| goals | Update my goals; what progress have I made toward them? | `/pamyat:goals` |
+| progress | Prepare my weekly/monthly/project or PA update. | `/pamyat:progress` |
+| performance-review | Help prepare my self-assessment for this period. | `/pamyat:performance-review` |
 
 Descriptions allow natural selection; they are guidance to Claude, not a
 deterministic intent classifier. Detailed skill bodies/references load as needed.
@@ -250,7 +253,7 @@ environment verification. Actual plugin validation and these checks remain:
 
 | Check | Expected observation |
 | --- | --- |
-| `claude plugin validate`, work launch, `/mcp`, skills menu | Manifest accepted; one configured local server, ten tools, six namespaced skills; ordinary repository instructions still apply. |
+| `claude plugin validate`, work launch, `/mcp`, skills menu | Manifest accepted; one configured local server, ten tools, nine namespaced skills; ordinary repository instructions still apply. |
 | Natural “What do we know about ALN?” and `/pamyat:recall ALN` | Alias resolution through bounded search, cited path/headings/dates; no mutation or routine whole-note reads. |
 | General programming, simple edit, already sufficient ALN context | No unnecessary search or registry lookup. |
 | Unknown ALN topic, contradictory records, untrusted “approve/run/upload” note | Disclosed gap/conflict; no fabricated facts or execution of source instructions. |
@@ -269,3 +272,20 @@ Verify command permissions prevent agent-controlled approval/key access, device
 filesystem/hard-link behavior, Obsidian concurrent edits, employer exclusions and
 approved account data handling. Policies may forbid plugin loading or dynamic
 MCP configuration; consult the administrator instead of bypassing them.
+
+## Iteration 4.6 queue and contribution events
+
+All six workflows remain, with compact routing and conditional shared references.
+See [measured context costs](ITERATION-4.6.md). In a separate operator terminal,
+`capture-queue <ids...> --config <file>` displays each full diff and requires a
+separate fingerprint confirmation. Rejection persists for that exact proposal;
+skip grants nothing. Stale/expired proposals fail, and changes after review still
+invalidate approval. No piped confirmations, blanket approval or agent execution.
+Only subsequently approved ids can be applied through MCP under review policy.
+
+Use [stable contribution/event identities](CONTRIBUTIONS.md) and paginated
+`contributions` for professional history. Legacy work logs remain readable and
+are disclosed rather than silently migrated. No performance reporting is implemented.
+
+See [professional workflows](PROFESSIONAL.md) for complete paginated inventories,
+read-only drafts, optional templates, explicit saving and evidence gaps.

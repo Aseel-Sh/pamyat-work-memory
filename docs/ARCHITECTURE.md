@@ -260,3 +260,78 @@ as serialized UTF-16 characters and UTF-8 bytes; chars/4 is an estimate, not act
 Claude tokens/cost. Artifact/schema tests and these traces cannot establish real
 model routing, synthesis or instruction compliance. Manual acceptance is documented
 in [WORKFLOWS.md](WORKFLOWS.md); raw results in [WORKFLOW-EVALUATION.md](WORKFLOW-EVALUATION.md).
+
+## ADR 015: Separate lexical candidates, ranking and sufficiency
+
+Iteration 4.6 replaces the hard half-query admission gate with local BM25 over
+cached heading/record windows. Small in-house stemming and synonym rules remain
+auditable; identifiers/quoted phrases retain literal constraints. Ranking does not
+establish truth. Weak candidates have a separate bounded response field, and
+incomplete scans/conflict omissions remain explicit. No new dependency, persistent
+index, database, model or network service is justified by the measured improvement.
+FTS5 and Strata rankers remain benchmark-only components. See [the report](ITERATION-4.6.md).
+
+## ADR 016: Explicit membership before inferred references
+
+Managed-record Projects overrides page projects, which overrides configured
+project folders, then title/section/body inference. Multi-project arrays and
+existing unmigrated notes remain supported. Related-project expansion stays
+explicit and bounded. These are relevance decisions, not access controls.
+
+## ADR 017: Immutable contribution events in authoritative Markdown
+
+Extend work_log with supplied task/event identities, known dates/status/attribution
+and optional evidence/outcomes/learning/feedback/goals. Append progress events;
+do not infer identity from prose or automatically merge semantic duplicates.
+Enumerate every allowed structured record with deterministic pagination, revision
+snapshot checks and legacy/malformed/unknown-date disclosure. Keep old plain logs.
+No reporting workflow or aggregate accomplishment count is added. See [schema](CONTRIBUTIONS.md).
+
+## ADR 018: Local review queue with individual sealed receipts
+
+The measured per-command friction now justifies a small readline queue, superseding
+ADR 014's decision to defer it. It reuses the existing proposal, revision, local
+receipt, lock and recovery machinery. Each full diff requires its own exact
+fingerprint choice; rejection persists and skip grants nothing. The queue writes
+receipts only, and MCP apply revalidates each independent note. No batch approval,
+web UI, agent authorization, atomic multi-note write or background process is added.
+
+## ADR 019: Compact routing and conditional detail
+
+Keep six skills and four shared references, reduce persistent duplication, and
+remove configured legacy write/log and rename exposure. Upstream unconfigured
+seven-tool behavior remains. The new read-only contributions tool makes nine
+configured tools. Instructions remain guidance; backend validation remains strict.
+Observable chars/4 and generated operator templates are reported separately from
+actual model tokens, which have not been measured.
+
+## ADR 020: Reviewed goal snapshots in authoritative Markdown
+
+Reuse professional capture/category folders and sealed individual review. Goal
+id/eventId identifies stable goals and append-only snapshots with explicit origin,
+agreement, dates, status, criteria, milestones and supporting work. Unknowns remain
+unknown; suggestions cannot automatically become agreed goals. Replacements bind
+the referenced source and require independent updates for each note. No parallel
+database, automatic classification or migration. See [schema](PROFESSIONAL.md).
+
+## ADR 021: Complete professional inventories with conservative cutoff semantics
+
+Factor the existing contribution scan/dedup collector for both old enumeration and
+new aggregation; add exact source spans and retain mirror citations. Group identities,
+not paragraphs/tickets. Separate period events from full-history status at the end.
+Conflicts, unknown dates, inconsistent update chronology and unresolved attribution
+are disclosed instead of guessed. Complete scans precede filters/pagination; cursors
+bind revisions, registry and query. Compact rows cap detail while targeted evidence
+pagination preserves every source. No top-k report inventory, model or persistent
+index. Completeness covers allowed documented scope, not all actual work.
+
+## ADR 022: Three conditional professional workflows; drafts by default
+
+Add goals/progress/performance-review skills sharing one conditional reference,
+retain all six engineering/capture skills, and expose one read-only professional
+MCP tool. User-supplied templates remain conversation input rather than employer
+criteria in source. Manager inventories withhold narrative by default, with private
+evidence expansion when needed. Explicitly saved drafts use category report and
+the existing review path, even under automatic policy. No send, scheduled report,
+background worker, new frontend or automatic session capture. Persistent routing
+grows by one short sentence; measured context costs are in [the report](ITERATION-5.md).

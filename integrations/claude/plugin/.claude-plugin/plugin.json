@@ -1,6 +1,6 @@
 {
   "name": "pamyat",
-  "version": "0.4.0",
-  "description": "Work-session recall and deliberate capture through an existing local Pamyat MCP server.",
+  "version": "0.5.0",
+  "description": "Selective work-memory recall, deliberate capture and evidence-grounded professional drafts.",
   "license": "Apache-2.0"
 }

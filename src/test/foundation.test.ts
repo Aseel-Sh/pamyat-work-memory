@@ -146,7 +146,7 @@ test("real stdio MCP handshake, project tools, read-only errors and configured w
     try {
       await client.connect(new StdioClientTransport({ command: process.execPath, args: [cli, "serve", "--config", filename], cwd: os.tmpdir() }));
       const names = (await client.listTools()).tools.map((tool) => tool.name).sort();
-      assert.deepEqual(names, ["apply", "capture", "link", "lint", "log", "projects", "read", "review", "search", "write"]);
+      assert.deepEqual(names, ["apply", "capture", "contributions", "link", "lint", "professional", "projects", "read", "review", "search"]);
       assert.match(client.getInstructions()!, /existing Obsidian vault/);
       assert.doesNotMatch(client.getInstructions()!, /Read core\/schema.md before/);
       const project = await client.callTool({ name: "projects", arguments: { name: "aln" } });

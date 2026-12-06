@@ -14,15 +14,45 @@ async function confirm(challenge: string): Promise<boolean> {
   finally { terminal.close(); }
 }
 
+/** Testable local session; a choice is never accepted from MCP or a model boolean. */
+export async function reviewQueue(engine:CaptureEngine,ids:string[],choose:(preview:CaptureResult)=>Promise<string>) {
+  const results:CaptureResult[]=[];
+  for(const id of ids){
+    const preview=await engine.review(id,true);
+    if(preview.status!=="proposed"){results.push(preview);continue;}
+    const action=await choose(preview);
+    if(action===`approve ${preview.fingerprint}`)results.push(await engine.approveLocally(id,String(preview.fingerprint)));
+    else if(action===`reject ${preview.fingerprint}`)results.push(await engine.rejectLocally(id,String(preview.fingerprint)));
+    else results.push({status:"skipped",message:"No authorization granted.",id});
+  }
+  return results;
+}
+
 export async function runCaptureCommand(command: string, args: string[], vault: Vault): Promise<void> {
   const engine = new CaptureEngine(vault);
   const id = args[0];
   const print = (result: CaptureResult) => { console.log(JSON.stringify(result, null, 2)); if (["rejected", "stale_revision", "expired", "read_only", "busy"].includes(result.status)) process.exitCode = 1; };
+  if(command==="capture-queue") {
+    engine.store.assertEnabled();
+    if(!process.stdin.isTTY||!process.stdout.isTTY)throw Error("Review queue requires an independently controlled interactive local terminal.");
+    const stop=args.findIndex(a=>a.startsWith("--")),ids=args.slice(0,stop<0?args.length:stop);
+    if(!ids.length||ids.length>200||ids.some(id=>!HASH.test(id)))throw Error("Provide 1–200 exact proposal ids before flags.");
+    const terminal=createInterface({input:process.stdin,output:process.stdout});
+    try {
+      const results=await reviewQueue(engine,ids,async preview=>{
+        console.log(terminalText(JSON.stringify(preview,null,2)));
+        return (await terminal.question(`Individually type approve ${preview.fingerprint}, reject ${preview.fingerprint}, or skip: `)).trim();
+      });
+      console.log(JSON.stringify({results,message:"Only individually reviewed receipts were created. No notes applied; use MCP apply for approved ids."},null,2));
+      if(results.some(r=>!["reviewed","skipped","rejected"].includes(r.status)))process.exitCode=1;
+    }finally{terminal.close();}
+    return;
+  }
   if (command === "capture-review") {
     if (!id || !HASH.test(id)) throw new Error("capture-review requires a proposal id before the flags.");
     const preview = await engine.review(id, true);
     const { diff, ...metadata } = preview;
-    console.log(JSON.stringify(metadata, null, 2)); if (typeof diff === "string") console.log("\n" + terminalText(diff));
+    console.log(terminalText(JSON.stringify(metadata, null, 2))); if (typeof diff === "string") console.log("\n" + terminalText(diff));
     if (args.includes("--approve") && preview.status === "proposed") {
       engine.store.assertEnabled();
       if (!await confirm(`approve ${preview.fingerprint}`)) throw new Error("Approval cancelled; no grant recorded.");

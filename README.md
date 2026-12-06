@@ -1,9 +1,5 @@
 # Pamyat
 
-Public customized source: [Aseel-Sh/pamyat-work-memory](https://github.com/Aseel-Sh/pamyat-work-memory).
-The default `main` branch contains the completed implementation. See the
-[publication audit](docs/PUBLICATION.md) for sanitized history and attribution.
-
 > **Customized work-memory foundation.** This checkout extends upstream Pamyat
 > with local JSON configuration, existing-vault folder mappings, project
 > vocabulary, read-only defaults in configured mode, and security fixes.
@@ -41,6 +37,16 @@ fuller observable token overhead. It identifies retrieval/approval-friction limi
 production architecture is unchanged. Response-token estimates are not total
 Claude usage. The development-only harness is under `evaluation/iteration45`
 and excluded from the production package.
+
+Iteration 4.6 adds [measured retrieval improvements](docs/ITERATION-4.6.md), explicit
+project membership, [contribution events](docs/CONTRIBUTIONS.md), compact Claude
+guidance and a per-proposal local review queue. No new production dependency,
+model service, database or background process is introduced.
+
+Iteration 5 adds [professional goals and sourced reporting drafts](docs/PROFESSIONAL.md)
+using the existing contribution histories, complete inventories and reviewed writes.
+See [fictional examples](docs/PROFESSIONAL-EXAMPLES.md) and [measurements](docs/ITERATION-5.md).
+Reports are read-only by default; no automatic sending, saving or scheduled work.
 
 A personal **second brain that any LLM agent can read and maintain** through one
 shared MCP interface.

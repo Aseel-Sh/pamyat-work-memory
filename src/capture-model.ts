@@ -4,6 +4,8 @@ import { z } from "zod";
 import { CapturePolicy, DEFAULT_CAPTURE } from "./config.js";
 import { LoadedPage } from "./vault.js";
 import { sections } from "./passages.js";
+import { goalSchema, renderGoal } from "./goal-model.js";
+import { contributionSchema, renderContribution } from "./contribution-model.js";
 
 export const HASH = /^[a-f0-9]{64}$/;
 const noteRef = z.object({
@@ -35,6 +37,8 @@ export const captureSchema = z.object({
     headings: z.array(z.string().min(1).max(200)).max(6).optional() }).strict().optional(),
   decisionReason: z.string().min(10).max(2000).optional(),
   conflict: z.boolean().default(false),
+  contribution: contributionSchema.optional(),
+  goal: goalSchema.optional(),
 }).strict();
 export type CaptureRequest = z.infer<typeof captureSchema>;
 export type Operation = NonNullable<CaptureRequest["operation"]>;
@@ -52,6 +56,7 @@ export function contentKey(request: CaptureRequest): string {
   return hash(canonical({ category: request.category, content: normalizedContent(request.content), projects: [...request.projects].sort(),
     evidence: request.evidence, state: request.state, eventDate: request.eventDate,
     verification: request.verification, questions: request.unresolvedQuestions, relationships: request.suggestedRelationships,
+    contribution: request.contribution, goal: request.goal,
     source: additionalSource || ["meeting", "work_log"].includes(request.category) ? request.source : undefined }));
 }
 
@@ -60,6 +65,7 @@ export function alreadyPresent(page: LoadedPage, request: CaptureRequest, key: s
   // A different structured record can carry a new date, question, verification,
   // or lifecycle state even when the factual sentence is unchanged.
   if (page.rawContent?.includes("<!-- pamyat:capture:")) return false;
+  if (request.contribution || request.goal) return false;
   if (request.verification || request.state !== "unknown") return false;
   if (["add_source", "clarification", "decision_update", "supersede"].includes(request.operation ?? "")) return false;
   // Exact complete paragraph equality, not substring/semantic similarity.
@@ -69,7 +75,9 @@ export function alreadyPresent(page: LoadedPage, request: CaptureRequest, key: s
 export function captureBlock(request: CaptureRequest, key: string, capturedAt: string): string {
   const lines = [`## ${request.title}`, "", `<!-- pamyat:capture:${key} -->`,
     `Evidence status: ${request.evidence}`, `Implementation status: ${request.state}`,
-    `Captured at: ${capturedAt}`, "", request.content, ""];
+    `Captured at: ${capturedAt}`, `Projects: ${JSON.stringify(request.projects)}`, "", request.content, ""];
+  if(request.contribution) lines.push(renderContribution({version:1,contribution:request.contribution,projects:request.projects,evidenceStatus:request.evidence,source:request.source,verification:request.verification,capturedAt,contentHash:hash(normalizedContent(request.content))}),"");
+  if(request.goal) lines.push(renderGoal({version:1,goal:request.goal,projects:request.projects,evidenceStatus:request.evidence,source:request.source,verification:request.verification,capturedAt,contentHash:hash(normalizedContent(request.content))}),"");
   if (request.eventDate) lines.push(`Event/decision date (submitted): ${request.eventDate}`);
   if (request.source) {
     lines.push(`Source type: ${request.source.type}`);
@@ -117,7 +125,15 @@ export function editExisting(page: LoadedPage, request: CaptureRequest, block: s
   const start = offsets[section.startLine] ?? raw.length; // immediately after the existing heading line
   const end = offsets[section.endLine] ?? raw.length;
   const oldBody = raw.slice(start, end);
-  const comments = [...oldBody.matchAll(/<!--[\s\S]*?-->/g)].map((m) => m[0]).filter((comment) => !block.includes(comment));
+  // Never cut a managed record in half or let retained markers claim removed content.
+  for (const match of raw.matchAll(/<!-- pamyat:capture:([a-f0-9]{64}) -->/g)) {
+    const close = raw.indexOf(`<!-- pamyat:end:${match[1]} -->`, match.index!);
+    if (close < 0) throw new Error("Malformed capture record; use an append-only clarification.");
+    const recordEnd = close + `<!-- pamyat:end:${match[1]} -->`.length;
+    if (match.index! < end && recordEnd > start && !(match.index! >= start && recordEnd <= end)) throw new Error("Section intersects a partial capture record; use an append-only clarification.");
+  }
+  if (/^```pamyat-(?:contribution|goal)\s*$/m.test(oldBody)) throw new Error("Structured professional history is append-only; add a new progress event instead of replacing it.");
+  const comments = [...oldBody.matchAll(/<!--[\s\S]*?-->/g)].map((m) => m[0]).filter((comment) => !/^<!--\s*pamyat:/i.test(comment) && !block.includes(comment));
   return raw.slice(0, start) + eol + (comments.length ? comments.join(eol) + eol : "") +
     block.replace(/^## [^\n]+\n\n/, "").replace(/\r?\n/g, eol) + eol + eol + raw.slice(end);
 }

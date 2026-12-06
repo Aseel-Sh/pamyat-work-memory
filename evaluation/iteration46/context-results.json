@@ -1,0 +1,111 @@
+{
+  "method": "Observable string inventory, not total Claude tokens or billing. Common base includes full server instructions and six skill descriptions. Scenario totals add full selected skill files, references, JSON schemas and current measured SDK responses. Client formatting, tool-name listing, normal prompts/history, reasoning, synthesis, tool requests, repeated-turn/cache effects excluded.",
+  "node": "v24.13.1",
+  "sqliteVersion": "3.51.2",
+  "basePromptChars": 728,
+  "serverInstructionChars": 802,
+  "skillDescriptionChars": 643,
+  "allSchemasChars": 5523,
+  "toolSchemas": {
+    "capture": 539,
+    "review": 336,
+    "apply": 535,
+    "search": 1482,
+    "projects": 344,
+    "read": 975,
+    "link": 451,
+    "lint": 394,
+    "contributions": 457
+  },
+  "skills": {
+    "learn": 689,
+    "recall": 662,
+    "troubleshooting": 786,
+    "update-notes": 773,
+    "work-log": 924,
+    "wrap-up": 682
+  },
+  "references": {
+    "capture.md": 1411,
+    "retrieval.md": 1272,
+    "review.md": 1141,
+    "schema.md": 2834
+  },
+  "allCaptureReferenceChars": 6658,
+  "scenarios": {
+    "coding-with-no-memory-call": {
+      "baseAndDiscoveryChars": 2173,
+      "loadedSkillChars": 0,
+      "loadedReferenceChars": 0,
+      "usedSchemaChars": 0,
+      "responseChars": 0,
+      "measurableChars": 2173,
+      "estimatedTokensCharsDiv4": 544
+    },
+    "project-recall": {
+      "baseAndDiscoveryChars": 2173,
+      "loadedSkillChars": 662,
+      "loadedReferenceChars": 1272,
+      "usedSchemaChars": 1482,
+      "responseChars": 1664,
+      "measurableChars": 7253,
+      "estimatedTokensCharsDiv4": 1814
+    },
+    "troubleshooting-recall": {
+      "baseAndDiscoveryChars": 2173,
+      "loadedSkillChars": 786,
+      "loadedReferenceChars": 1272,
+      "usedSchemaChars": 2457,
+      "responseChars": 2447,
+      "measurableChars": 9135,
+      "estimatedTokensCharsDiv4": 2284
+    },
+    "new-fact-capture": {
+      "baseAndDiscoveryChars": 2173,
+      "loadedSkillChars": 689,
+      "loadedReferenceChars": 6658,
+      "usedSchemaChars": 2556,
+      "responseChars": 3702,
+      "measurableChars": 15778,
+      "estimatedTokensCharsDiv4": 3945
+    },
+    "existing-note-update": {
+      "baseAndDiscoveryChars": 2173,
+      "loadedSkillChars": 773,
+      "loadedReferenceChars": 6658,
+      "usedSchemaChars": 3531,
+      "responseChars": 4467,
+      "measurableChars": 17602,
+      "estimatedTokensCharsDiv4": 4401
+    },
+    "organized-meeting": {
+      "baseAndDiscoveryChars": 2173,
+      "loadedSkillChars": 773,
+      "loadedReferenceChars": 6658,
+      "usedSchemaChars": 3531,
+      "responseChars": 8975,
+      "measurableChars": 22110,
+      "estimatedTokensCharsDiv4": 5528
+    },
+    "wrap-up-upper-loaded-workflows": {
+      "baseAndDiscoveryChars": 2173,
+      "loadedSkillChars": 4516,
+      "loadedReferenceChars": 6658,
+      "usedSchemaChars": 3531,
+      "responseChars": 12107,
+      "measurableChars": 28985,
+      "estimatedTokensCharsDiv4": 7247
+    }
+  },
+  "generatedOperatorTemplateChars": 810,
+  "operatorTemplateEstimatedTokensCharsDiv4": 203,
+  "scenariosWithOperatorTemplate": {
+    "coding-with-no-memory-call": 746,
+    "project-recall": 2016,
+    "troubleshooting-recall": 2487,
+    "new-fact-capture": 4147,
+    "existing-note-update": 4603,
+    "organized-meeting": 5730,
+    "wrap-up-upper-loaded-workflows": 7449
+  }
+}

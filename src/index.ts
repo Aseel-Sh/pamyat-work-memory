@@ -13,6 +13,7 @@ Usage:
   pamyat serve [--vault <p>]   Run the MCP server (stdio) over a vault.
   pamyat lint  [--vault <p>]   Print a one-off health report and exit.
   pamyat capture-review <id> --config <file> [--approve]
+  pamyat capture-queue <id> [<id> ...] --config <file>
   pamyat capture-recover --config <file> [--unlock-dead] [--accept-current]
   pamyat capture-history <id> --config <file> [--before]
 
@@ -60,6 +61,7 @@ async function main(): Promise<void> {
 
   switch (cmd) {
     case "capture-review":
+    case "capture-queue":
     case "capture-recover":
     case "capture-history": {
       const vault = await openVault(rest);

@@ -58,12 +58,13 @@ than silently recoded.
 
 ## MCP interfaces
 
-Configured mode now exposes **10** tools: the seven existing tools plus
-`capture`, `review` and `apply`. Legacy mode without a work config retains the
-original seven tools and upstream write workflow. In configured mode, legacy
-`write`, `log` and `link(action:"rename")` return review-required/read-only
-errors; they cannot bypass proposals, and multi-note rename is disabled.
-Backlinks, search, lint, projects and read remain available.
+Configured mode exposes ten tools: search/read/link(backlinks)/lint/projects,
+capture/review/apply, contributions and professional. Legacy unconfigured mode
+retains seven upstream tools. Configured write/log/rename are unavailable and cannot
+bypass proposals. See [professional records and reporting](PROFESSIONAL.md) for the
+additive goal schema and read-only inventories. Saved report drafts require local
+review even under automatic policy. Reserved professional record fences cannot be
+embedded in any submitted text field; use the validated structured fields.
 
 Once capture bookkeeping exists, normal legacy `serve --vault` and `init`
 refuse that root and require its work configuration. This prevents accidental

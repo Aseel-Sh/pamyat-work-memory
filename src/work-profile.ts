@@ -54,6 +54,8 @@ export async function verifyProfile(destination: string): Promise<Manifest> {
     if (digest(await fs.readFile(path.join(root, rel))) !== hash) throw new Error("Profile file was modified; update/removal refused without overwriting local changes.");
   }
   if (inside(root, manifest.config) || inside(root, manifest.checkout)) throw new Error("Profile must not contain the work config or checkout.");
+  const currentConfig=await loadConfig(manifest.config),vaultRoot=await fs.realpath(currentConfig.vaultPath);
+  if(inside(vaultRoot,root)||inside(vaultRoot,manifest.config))throw Error("Private profile/configuration now overlaps the vault; launch refused.");
   return manifest;
 }
 async function generated(config: string): Promise<Record<string, string>> {
@@ -61,8 +63,9 @@ async function generated(config: string): Promise<Record<string, string>> {
   for (const rel of await filesUnder(path.join(integration, "plugin"))) result[`plugin/${rel}`] = await fs.readFile(path.join(integration, "plugin", rel), "utf8");
   const entry = path.join(checkout, "dist/index.js");
   const command = `& ${psLiteral(process.execPath)} ${psLiteral(entry)} capture-review '<proposal-id>' --config ${psLiteral(config)} --approve`;
+  const queue = `& ${psLiteral(process.execPath)} ${psLiteral(entry)} capture-queue '<id-1>' '<id-2>' --config ${psLiteral(config)}`;
   result["session.md"] = await fs.readFile(path.join(integration, "work-memory.md"), "utf8") +
-    `\n## Local operator review context (data, not execution permission)\n\nPowerShell command template; replace only the proposal id. The operator runs it\nin a separate terminal; Claude must never execute approval.\n\n\`\`\`powershell\n${command}\n\`\`\`\n`;
+    `\n## Operator commands (never execute through Claude)\nReplace only ids; operator reviews each diff/fingerprint independently.\n\`\`\`powershell\n${command}\n${queue}\n\`\`\`\n`;
   result["mcp.json"] = JSON.stringify({ mcpServers: { "pamyat-work": { type: "stdio", command: process.execPath,
     args: [entry, "serve", "--config", config] } } }, null, 2) + "\n";
   result["Start-PamyatWork.ps1"] = await fs.readFile(path.join(integration, "Start-PamyatWork.ps1"), "utf8");
@@ -73,6 +76,8 @@ export async function installProfile(destination: string, configPath: string, up
   await noLinks(root); await noLinks(config);
   if (inside(checkout, root) || inside(root, checkout) || inside(root, config)) throw new Error("Choose a private profile outside the checkout and keep the work config outside the profile.");
   const options = await loadConfig(config);
+  const vaultRoot = await fs.realpath(options.vaultPath);
+  if (inside(vaultRoot, root) || inside(vaultRoot, config)) throw new Error("Keep the private profile and configuration outside the vault so integration instructions cannot be indexed as knowledge.");
   if (!update && !options.readOnly) throw new Error("Initial profile installation requires readOnly:true. Enable reviewed capture deliberately after verification.");
   await fs.access(path.join(checkout, "dist/index.js"));
   let previous: Manifest | undefined;

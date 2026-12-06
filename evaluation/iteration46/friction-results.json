@@ -1,0 +1,80 @@
+{
+  "method": "Executed fictional SDK proposal/apply and test-only trusted local queue confirmations. Counts exclude one-time setup/discovery and retries. Old commands derived from unchanged per-note CLI. Two operator chat requests mean request save then request apply, independent of note count. No timed human study or autonomous approval.",
+  "rows": [
+    {
+      "notes": 1,
+      "before": {
+        "terminalCommands": 1,
+        "individualPrompts": 1,
+        "typedConfirmations": 1
+      },
+      "after": {
+        "terminalCommands": 1,
+        "individualPrompts": 1,
+        "typedConfirmations": 1
+      },
+      "mcpCalls": 3,
+      "tools": [
+        "search",
+        "capture",
+        "apply"
+      ],
+      "operatorChatRequests": 2
+    },
+    {
+      "notes": 2,
+      "before": {
+        "terminalCommands": 2,
+        "individualPrompts": 2,
+        "typedConfirmations": 2
+      },
+      "after": {
+        "terminalCommands": 1,
+        "individualPrompts": 2,
+        "typedConfirmations": 2
+      },
+      "mcpCalls": 6,
+      "tools": [
+        "search",
+        "capture",
+        "search",
+        "capture",
+        "apply",
+        "apply"
+      ],
+      "operatorChatRequests": 2
+    },
+    {
+      "notes": 5,
+      "before": {
+        "terminalCommands": 5,
+        "individualPrompts": 5,
+        "typedConfirmations": 5
+      },
+      "after": {
+        "terminalCommands": 1,
+        "individualPrompts": 5,
+        "typedConfirmations": 5
+      },
+      "mcpCalls": 15,
+      "tools": [
+        "search",
+        "capture",
+        "search",
+        "capture",
+        "search",
+        "capture",
+        "search",
+        "capture",
+        "search",
+        "capture",
+        "apply",
+        "apply",
+        "apply",
+        "apply",
+        "apply"
+      ],
+      "operatorChatRequests": 2
+    }
+  ]
+}

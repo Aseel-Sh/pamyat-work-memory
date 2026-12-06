@@ -110,11 +110,9 @@ export function parsePage(raw: string, fallbackId: string): ParsedPage {
     updated: typeof data.updated === "string" ? data.updated : today(),
   };
 
-  const trimmed = parsed.content.trim();
   const contentOffset = raw.length - parsed.content.length;
-  const leadingOffset = parsed.content.length - parsed.content.trimStart().length;
-  const bodyStartLine = raw.slice(0, contentOffset + leadingOffset).split(/\r?\n/).length;
-  return { frontmatter, body: trimmed, rawMetadata: { ...data }, bodyStartLine };
+  const bodyStartLine = raw.slice(0, contentOffset).split(/\r?\n/).length;
+  return { frontmatter, body: parsed.content, rawMetadata: { ...data }, bodyStartLine };
 }
 
 function inferTier(type: PageType): Tier {

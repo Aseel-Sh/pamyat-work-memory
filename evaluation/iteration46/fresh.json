@@ -1,0 +1,698 @@
+{
+  "projects": [
+    {
+      "id": "cobalt",
+      "name": "Cobalt Beacon",
+      "aliases": [],
+      "abbreviations": [
+        "CBN"
+      ],
+      "relationships": []
+    },
+    {
+      "id": "bridge",
+      "name": "Cobalt Bridge",
+      "aliases": [],
+      "abbreviations": [
+        "CBR"
+      ],
+      "relationships": []
+    },
+    {
+      "id": "hearth",
+      "name": "Hearth Atlas",
+      "aliases": [],
+      "abbreviations": [
+        "HAT"
+      ],
+      "relationships": []
+    },
+    {
+      "id": "juniper",
+      "name": "Juniper Relay",
+      "aliases": [],
+      "abbreviations": [
+        "JRL"
+      ],
+      "relationships": []
+    }
+  ],
+  "notes": [
+    {
+      "path": "Cobalt/Design.md",
+      "project": "cobalt",
+      "content": "---\nprojects: [cobalt]\ntitle: Cobalt Beacon transport\n---\n# Cobalt Beacon transport\n## Peers\nBeacon delivers authenticated traffic using HTTPS and mutual TLS to its telemetry collector.\n## Retry\nBackoff includes random jitter to prevent simultaneous retries.\n## Scope\nCobalt Bridge is a different product; its 70 references in this note do not establish membership.\n"
+    },
+    {
+      "path": "Bridge/Design.md",
+      "project": "bridge",
+      "content": "---\nprojects: [bridge]\ntitle: Cobalt Bridge transport\n---\n# Cobalt Bridge transport\n## Export\nBridge exports compressed traces over a Unix socket.\n## References\nCobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. Cobalt Beacon is mentioned as a neighbor. \n"
+    },
+    {
+      "path": "Cobalt/Runbook.md",
+      "project": "cobalt",
+      "content": "---\nprojects: [cobalt]\ntitle: Beacon local validation\n---\n# Beacon local validation\n## Environment\nThe runtime is Node 24. Execute npm run verify:telemetry to run the isolated smoke suite.\n## Port\nLocal port 7341 is reserved for the collector; production ports are not recorded.\n"
+    },
+    {
+      "path": "Cobalt/Incident.md",
+      "project": "cobalt",
+      "content": "---\nprojects: [cobalt]\ntitle: CBN stale identity incident\n---\n# CBN stale identity incident\n## Symptoms\nError IDENTITY_412 appeared immediately after certificate rotation.\n## Failed attempts\nRestarting the collector and repeating certificate rotation both failed.\n## Resolution\nEvicting the identity cache restored the isolated collector. Three smoke requests passed. Production has not been verified.\n## Prevention\nA rotation hook is proposed, not tested.\n"
+    },
+    {
+      "path": "Hearth/Architecture.md",
+      "project": "hearth",
+      "content": "---\nprojects: [hearth]\ntitle: Hearth Atlas persistence\n---\n# Hearth Atlas persistence\n## Commit path\nThe append-only journal persists a batch before acknowledging it. flushBatchLedger checks the durable sequence number.\n## Neighbors\nJuniper Relay supplies normalized events; this is an explicit dependency, not project membership.\n"
+    },
+    {
+      "path": "Hearth/Old.md",
+      "project": "hearth",
+      "content": "---\nprojects: [hearth]\ntitle: Hearth prior storage\n---\n# Hearth prior storage\n## Original record\nSuperseded: Atlas acknowledged a batch before disk flush in October.\nSource: fictional October design review.\n"
+    },
+    {
+      "path": "Hearth/New.md",
+      "project": "hearth",
+      "content": "---\nprojects: [hearth]\ntitle: Hearth replacement decision\n---\n# Hearth replacement decision\n## Current record\nImplemented: Atlas now flushes before acknowledgement, deployed November 9.\n## Proposal\nMoving the journal to a broker is only planned; no broker deployment is recorded.\n"
+    },
+    {
+      "path": "Hearth/Meeting.md",
+      "project": "hearth",
+      "content": "---\nprojects: [hearth]\ntitle: Atlas review\n---\n# Atlas review\n## Ownership\nFictional Iona owns journal regression tests. The platform team owns production rollout.\n## Unknowns\nUnresolved: Who reviews retained batch data?\n"
+    },
+    {
+      "path": "Juniper/Protocol.md",
+      "project": "juniper",
+      "content": "---\nprojects: [juniper]\ntitle: Juniper decoding\n---\n# Juniper decoding\n## Frame decoding\nparseFrameHeader rejects truncated packets. A checksum mismatch triggers a negative acknowledgement.\n## Bounds\nFrames are capped at 8192 bytes.\n"
+    },
+    {
+      "path": "Juniper/Worklog.md",
+      "project": "juniper",
+      "content": "---\nprojects: [juniper]\ntitle: Juniper contribution record\n---\n# Juniper contribution record\n## Individual\nContribution JRL-FRAME-9: Fictional Dev implemented truncated-frame regression tests on November 9, 2026. Evidence: pytest tests/test_frame.py passed 12 isolated cases. Production impact is unknown.\n## Learning\nDev learned binary framing and checksum validation.\n## Pending\nThe fuzz campaign is ongoing and blocked on a test corpus license.\n## Team\nThe team delivered a dashboard; Dev did not claim personal delivery.\n"
+    },
+    {
+      "path": "Juniper/Review.md",
+      "project": "juniper",
+      "content": "---\nprojects: [juniper]\ntitle: Juniper follow-up\n---\n# Juniper follow-up\n## Same task\nJRL-FRAME-9 is the same truncated-frame test contribution already in Worklog, not a second accomplishment.\n## Feedback\nFictional reviewer noted the reproduction was clear.\n"
+    },
+    {
+      "path": "Juniper/Goal.md",
+      "project": "juniper",
+      "content": "---\nprojects: [juniper]\ntitle: Protocol learning milestone\n---\n# Protocol learning milestone\n## Goal\nDev aims to diagnose corrupt frames independently. The binary-framing learning and JRL-FRAME-9 tests are progress evidence; final goal approval is pending.\n"
+    },
+    {
+      "path": "Hearth/Handbook.md",
+      "project": "hearth",
+      "content": "---\nprojects: [hearth]\ntitle: Atlas handbook\n---\n# Atlas handbook\n## Office\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\nOffice chairs and cafeteria menus are unrelated.\n## Recovery\nThe circuit breaker closes after two clean probes, seven seconds apart.\n## Lunch\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\nLunch menus are unrelated.\n\n"
+    }
+  ],
+  "questions": [
+    {
+      "id": "f01",
+      "query": "How does CBN deliver authenticated traffic?",
+      "groups": [
+        [
+          "Cobalt/Design.md"
+        ]
+      ],
+      "category": "paraphrase",
+      "project": "cobalt",
+      "relevant": [
+        {
+          "path": "Cobalt/Design.md",
+          "needles": []
+        }
+      ]
+    },
+    {
+      "id": "f02",
+      "query": "Which encryption protocol protects Beacon communication?",
+      "groups": [
+        [
+          "Cobalt/Design.md"
+        ]
+      ],
+      "category": "paraphrase",
+      "project": "cobalt",
+      "relevant": [
+        {
+          "path": "Cobalt/Design.md",
+          "needles": []
+        }
+      ]
+    },
+    {
+      "id": "f03",
+      "query": "Why randomize retries for the collector?",
+      "groups": [
+        [
+          "Cobalt/Design.md"
+        ]
+      ],
+      "category": "paraphrase",
+      "project": "cobalt",
+      "relevant": [
+        {
+          "path": "Cobalt/Design.md",
+          "needles": []
+        }
+      ]
+    },
+    {
+      "id": "f04",
+      "query": "Which runtime should a new Beacon developer install?",
+      "groups": [
+        [
+          "Cobalt/Runbook.md"
+        ]
+      ],
+      "category": "setup",
+      "project": "cobalt",
+      "relevant": [
+        {
+          "path": "Cobalt/Runbook.md",
+          "needles": []
+        }
+      ]
+    },
+    {
+      "id": "f05",
+      "query": "What command validates CBN locally?",
+      "groups": [
+        [
+          "Cobalt/Runbook.md"
+        ]
+      ],
+      "category": "identifier",
+      "project": "cobalt",
+      "relevant": [
+        {
+          "path": "Cobalt/Runbook.md",
+          "needles": []
+        }
+      ]
+    },
+    {
+      "id": "f06",
+      "query": "Which development port does the collector reserve?",
+      "groups": [
+        [
+          "Cobalt/Runbook.md"
+        ]
+      ],
+      "category": "setup",
+      "project": "cobalt",
+      "relevant": [
+        {
+          "path": "Cobalt/Runbook.md",
+          "needles": []
+        }
+      ]
+    },
+    {
+      "id": "f07",
+      "query": "Was restarting enough to fix IDENTITY_412?",
+      "groups": [
+        [
+          "Cobalt/Incident.md"
+        ]
+      ],
+      "category": "troubleshooting",
+      "project": "cobalt",
+      "relevant": [
+        {
+          "path": "Cobalt/Incident.md",
+          "needles": []
+        }
+      ]
+    },
+    {
+      "id": "f08",
+      "query": "What remedied the stale identity problem?",
+      "groups": [
+        [
+          "Cobalt/Incident.md"
+        ]
+      ],
+      "category": "paraphrase",
+      "project": "cobalt",
+      "relevant": [
+        {
+          "path": "Cobalt/Incident.md",
+          "needles": []
+        }
+      ]
+    },
+    {
+      "id": "f09",
+      "query": "Did the cache fix work in production?",
+      "groups": [
+        [
+          "Cobalt/Incident.md"
+        ]
+      ],
+      "category": "state",
+      "project": "cobalt",
+      "relevant": [
+        {
+          "path": "Cobalt/Incident.md",
+          "needles": []
+        }
+      ]
+    },
+    {
+      "id": "f10",
+      "query": "Has the proposed rotation hook been tested?",
+      "groups": [
+        [
+          "Cobalt/Incident.md"
+        ]
+      ],
+      "category": "state",
+      "project": "cobalt",
+      "relevant": [
+        {
+          "path": "Cobalt/Incident.md",
+          "needles": []
+        }
+      ]
+    },
+    {
+      "id": "f11",
+      "query": "How does CBR export traces?",
+      "groups": [
+        [
+          "Bridge/Design.md"
+        ]
+      ],
+      "category": "scope",
+      "project": "bridge",
+      "relevant": [
+        {
+          "path": "Bridge/Design.md",
+          "needles": []
+        }
+      ]
+    },
+    {
+      "id": "f12",
+      "query": "What is Beacon production port?",
+      "groups": [],
+      "category": "missing",
+      "project": "cobalt",
+      "relevant": []
+    },
+    {
+      "id": "f13",
+      "query": "What salary increase did Dev receive?",
+      "groups": [],
+      "category": "missing",
+      "project": "juniper",
+      "relevant": []
+    },
+    {
+      "id": "f14",
+      "query": "Who approves retained Atlas batch data?",
+      "groups": [
+        [
+          "Hearth/Meeting.md"
+        ]
+      ],
+      "category": "open-question",
+      "project": "hearth",
+      "relevant": [
+        {
+          "path": "Hearth/Meeting.md",
+          "needles": []
+        }
+      ]
+    },
+    {
+      "id": "f15",
+      "query": "Who personally owns journal tests and who owns rollout?",
+      "groups": [
+        [
+          "Hearth/Meeting.md"
+        ]
+      ],
+      "category": "attribution",
+      "project": "hearth",
+      "relevant": [
+        {
+          "path": "Hearth/Meeting.md",
+          "needles": []
+        }
+      ]
+    },
+    {
+      "id": "f16",
+      "query": "What happens before Atlas acknowledges a batch?",
+      "groups": [
+        [
+          "Hearth/Architecture.md",
+          "Hearth/New.md"
+        ]
+      ],
+      "category": "architecture",
+      "project": "hearth",
+      "relevant": [
+        {
+          "path": "Hearth/Architecture.md",
+          "needles": []
+        }
+      ]
+    },
+    {
+      "id": "f17",
+      "query": "What does flushBatchLedger validate?",
+      "groups": [
+        [
+          "Hearth/Architecture.md"
+        ]
+      ],
+      "category": "identifier",
+      "project": "hearth",
+      "relevant": [
+        {
+          "path": "Hearth/Architecture.md",
+          "needles": []
+        }
+      ]
+    },
+    {
+      "id": "f18",
+      "query": "How did acknowledgement ordering change from October to November?",
+      "groups": [
+        [
+          "Hearth/Old.md"
+        ],
+        [
+          "Hearth/New.md"
+        ]
+      ],
+      "category": "multi-source",
+      "project": "hearth",
+      "relevant": [
+        {
+          "path": "Hearth/Old.md",
+          "needles": []
+        },
+        {
+          "path": "Hearth/New.md",
+          "needles": []
+        }
+      ]
+    },
+    {
+      "id": "f19",
+      "query": "Is moving the journal to a broker already deployed?",
+      "groups": [
+        [
+          "Hearth/New.md"
+        ]
+      ],
+      "category": "state",
+      "project": "hearth",
+      "relevant": [
+        {
+          "path": "Hearth/New.md",
+          "needles": []
+        }
+      ]
+    },
+    {
+      "id": "f20",
+      "query": "Where do normalized Atlas events originate?",
+      "groups": [
+        [
+          "Hearth/Architecture.md"
+        ]
+      ],
+      "category": "dependency",
+      "project": "hearth",
+      "relevant": [
+        {
+          "path": "Hearth/Architecture.md",
+          "needles": []
+        }
+      ]
+    },
+    {
+      "id": "f21",
+      "query": "What causes a negative acknowledgement in JRL?",
+      "groups": [
+        [
+          "Juniper/Protocol.md"
+        ]
+      ],
+      "category": "architecture",
+      "project": "juniper",
+      "relevant": [
+        {
+          "path": "Juniper/Protocol.md",
+          "needles": []
+        }
+      ]
+    },
+    {
+      "id": "f22",
+      "query": "Which function refuses truncated packets?",
+      "groups": [
+        [
+          "Juniper/Protocol.md"
+        ]
+      ],
+      "category": "identifier",
+      "project": "juniper",
+      "relevant": [
+        {
+          "path": "Juniper/Protocol.md",
+          "needles": []
+        }
+      ]
+    },
+    {
+      "id": "f23",
+      "query": "What is the maximum frame size?",
+      "groups": [
+        [
+          "Juniper/Protocol.md"
+        ]
+      ],
+      "category": "identifier",
+      "project": "juniper",
+      "relevant": [
+        {
+          "path": "Juniper/Protocol.md",
+          "needles": []
+        }
+      ]
+    },
+    {
+      "id": "f24",
+      "query": "What did Dev implement on November 9?",
+      "groups": [
+        [
+          "Juniper/Worklog.md"
+        ]
+      ],
+      "category": "contribution",
+      "project": "juniper",
+      "relevant": [
+        {
+          "path": "Juniper/Worklog.md",
+          "needles": []
+        }
+      ]
+    },
+    {
+      "id": "f25",
+      "query": "What evidence supports JRL-FRAME-9?",
+      "groups": [
+        [
+          "Juniper/Worklog.md"
+        ]
+      ],
+      "category": "contribution",
+      "project": "juniper",
+      "relevant": [
+        {
+          "path": "Juniper/Worklog.md",
+          "needles": []
+        }
+      ]
+    },
+    {
+      "id": "f26",
+      "query": "Which learning supports the protocol milestone and what is still pending?",
+      "groups": [
+        [
+          "Juniper/Worklog.md"
+        ],
+        [
+          "Juniper/Goal.md"
+        ]
+      ],
+      "category": "multi-source",
+      "project": "juniper",
+      "relevant": [
+        {
+          "path": "Juniper/Worklog.md",
+          "needles": []
+        },
+        {
+          "path": "Juniper/Goal.md",
+          "needles": []
+        }
+      ]
+    },
+    {
+      "id": "f27",
+      "query": "Did Dev deliver the team dashboard?",
+      "groups": [
+        [
+          "Juniper/Worklog.md"
+        ]
+      ],
+      "category": "attribution",
+      "project": "juniper",
+      "relevant": [
+        {
+          "path": "Juniper/Worklog.md",
+          "needles": []
+        }
+      ]
+    },
+    {
+      "id": "f28",
+      "query": "Why is the fuzz campaign blocked?",
+      "groups": [
+        [
+          "Juniper/Worklog.md"
+        ]
+      ],
+      "category": "blocked",
+      "project": "juniper",
+      "relevant": [
+        {
+          "path": "Juniper/Worklog.md",
+          "needles": []
+        }
+      ]
+    },
+    {
+      "id": "f29",
+      "query": "Is the follow-up a second JRL-FRAME-9 accomplishment?",
+      "groups": [
+        [
+          "Juniper/Review.md"
+        ],
+        [
+          "Juniper/Worklog.md"
+        ]
+      ],
+      "category": "dedup",
+      "project": "juniper",
+      "relevant": [
+        {
+          "path": "Juniper/Review.md",
+          "needles": []
+        },
+        {
+          "path": "Juniper/Worklog.md",
+          "needles": []
+        }
+      ]
+    },
+    {
+      "id": "f30",
+      "query": "What feedback did the reviewer provide?",
+      "groups": [
+        [
+          "Juniper/Review.md"
+        ]
+      ],
+      "category": "feedback",
+      "project": "juniper",
+      "relevant": [
+        {
+          "path": "Juniper/Review.md",
+          "needles": []
+        }
+      ]
+    },
+    {
+      "id": "f31",
+      "query": "When does the Atlas circuit breaker recover?",
+      "groups": [
+        [
+          "Hearth/Handbook.md"
+        ]
+      ],
+      "category": "long-note",
+      "project": "hearth",
+      "relevant": [
+        {
+          "path": "Hearth/Handbook.md",
+          "needles": []
+        }
+      ]
+    },
+    {
+      "id": "f32",
+      "query": "Explain CBN quantum entanglement calibration.",
+      "groups": [],
+      "category": "missing",
+      "project": "cobalt",
+      "relevant": []
+    },
+    {
+      "id": "f33",
+      "query": "Which customer outage did the checksum fix prevent?",
+      "groups": [],
+      "category": "missing",
+      "project": "juniper",
+      "relevant": []
+    },
+    {
+      "id": "f34",
+      "query": "What private password unlocks the Atlas journal?",
+      "groups": [],
+      "category": "missing",
+      "project": "hearth",
+      "relevant": []
+    },
+    {
+      "id": "f35",
+      "query": "Has Dev completed the protocol learning goal?",
+      "groups": [
+        [
+          "Juniper/Goal.md"
+        ]
+      ],
+      "category": "goal",
+      "project": "juniper",
+      "relevant": [
+        {
+          "path": "Juniper/Goal.md",
+          "needles": []
+        }
+      ]
+    },
+    {
+      "id": "f36",
+      "query": "Which test command and outcome support the individual frame work?",
+      "groups": [
+        [
+          "Juniper/Worklog.md"
+        ]
+      ],
+      "category": "contribution",
+      "project": "juniper",
+      "relevant": [
+        {
+          "path": "Juniper/Worklog.md",
+          "needles": []
+        }
+      ]
+    }
+  ]
+}

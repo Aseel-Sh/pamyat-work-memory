@@ -1,0 +1,247 @@
+{
+  "method": "Same observable UTF-16 chars/4 inventory as 4.6: base/server guidance, skill descriptions, selected full skills/references, used JSON tool definitions and serialized SDK responses. Operator templates separate. Request arguments, prompts/history, reasoning, synthesis, cache/client rendering and actual billing excluded. Complete fictional inventories and test-only trusted local confirmation; no Claude model ran.",
+  "node": "v24.13.1",
+  "accuracy": {
+    "identityCounting": {
+      "correct": 7,
+      "expected": 7
+    },
+    "cutoffStatuses": {
+      "correct": 7,
+      "expected": 7
+    },
+    "individualFiltering": {
+      "correct": 5,
+      "expected": 5
+    },
+    "goalAssociation": {
+      "correct": 3,
+      "expected": 3
+    },
+    "mirrorSourceCitations": {
+      "returned": 4,
+      "expected": 4
+    },
+    "legacyAndUnknownDisclosure": true,
+    "missingEvidenceDisclosure": true,
+    "scope": "Deterministic inventory assertions, not semantic truth or generated report quality."
+  },
+  "basePromptChars": 827,
+  "serverInstructionChars": 818,
+  "descriptionChars": 1011,
+  "operatorChars": 810,
+  "allDefinitionsChars": 6135,
+  "idleEagerDefinitionEstimatedTokens": 2401,
+  "skills": {
+    "goals": 776,
+    "learn": 689,
+    "performance-review": 886,
+    "progress": 789,
+    "recall": 662,
+    "troubleshooting": 786,
+    "update-notes": 773,
+    "work-log": 1131,
+    "wrap-up": 826
+  },
+  "references": {
+    "capture.md": 1411,
+    "professional.md": 4852,
+    "retrieval.md": 1272,
+    "review.md": 1141,
+    "schema.md": 3089
+  },
+  "definitions": {
+    "capture": 539,
+    "review": 336,
+    "apply": 535,
+    "search": 1482,
+    "projects": 344,
+    "read": 975,
+    "link": 451,
+    "lint": 394,
+    "contributions": 457,
+    "professional": 611
+  },
+  "scenarios": {
+    "activated-coding": {
+      "name": "activated-coding",
+      "mcpCalls": 0,
+      "tools": [],
+      "serializedResponseChars": 0,
+      "argumentChars": 0,
+      "paginationRequests": 0,
+      "inventoryIdentities": 0,
+      "simulatedLocalConfirmations": 0,
+      "elapsedMs": 0.04800000000022919,
+      "baseAndDiscoveryChars": 2656,
+      "loadedSkillChars": 0,
+      "loadedReferenceChars": 0,
+      "usedSchemaChars": 0,
+      "measurableChars": 2656,
+      "estimatedTokensCharsDiv4": 664,
+      "withOperatorEstimatedTokens": 867
+    },
+    "project-recall": {
+      "name": "project-recall",
+      "mcpCalls": 1,
+      "tools": [
+        "search"
+      ],
+      "serializedResponseChars": 1665,
+      "argumentChars": 126,
+      "paginationRequests": 0,
+      "inventoryIdentities": 0,
+      "simulatedLocalConfirmations": 0,
+      "elapsedMs": 78.58659999999963,
+      "baseAndDiscoveryChars": 2656,
+      "loadedSkillChars": 662,
+      "loadedReferenceChars": 1272,
+      "usedSchemaChars": 1482,
+      "measurableChars": 7737,
+      "estimatedTokensCharsDiv4": 1935,
+      "withOperatorEstimatedTokens": 2137
+    },
+    "routine-work-log": {
+      "name": "routine-work-log",
+      "mcpCalls": 3,
+      "tools": [
+        "professional",
+        "capture",
+        "apply"
+      ],
+      "serializedResponseChars": 6306,
+      "argumentChars": 875,
+      "paginationRequests": 0,
+      "inventoryIdentities": 0,
+      "simulatedLocalConfirmations": 1,
+      "elapsedMs": 553.5617000000002,
+      "baseAndDiscoveryChars": 2656,
+      "loadedSkillChars": 1131,
+      "loadedReferenceChars": 5641,
+      "usedSchemaChars": 1685,
+      "measurableChars": 17419,
+      "estimatedTokensCharsDiv4": 4355,
+      "withOperatorEstimatedTokens": 4558
+    },
+    "goal-update": {
+      "name": "goal-update",
+      "mcpCalls": 4,
+      "tools": [
+        "professional",
+        "professional",
+        "capture",
+        "apply"
+      ],
+      "serializedResponseChars": 9199,
+      "argumentChars": 1285,
+      "paginationRequests": 1,
+      "inventoryIdentities": 0,
+      "simulatedLocalConfirmations": 1,
+      "elapsedMs": 531.6510000000007,
+      "baseAndDiscoveryChars": 2656,
+      "loadedSkillChars": 776,
+      "loadedReferenceChars": 10493,
+      "usedSchemaChars": 1685,
+      "measurableChars": 24809,
+      "estimatedTokensCharsDiv4": 6203,
+      "withOperatorEstimatedTokens": 6405
+    },
+    "weekly-report": {
+      "name": "weekly-report",
+      "mcpCalls": 2,
+      "tools": [
+        "professional",
+        "professional"
+      ],
+      "serializedResponseChars": 10130,
+      "argumentChars": 187,
+      "paginationRequests": 2,
+      "inventoryIdentities": 4,
+      "simulatedLocalConfirmations": 0,
+      "elapsedMs": 87.88580000000002,
+      "baseAndDiscoveryChars": 2656,
+      "loadedSkillChars": 789,
+      "loadedReferenceChars": 4852,
+      "usedSchemaChars": 611,
+      "measurableChars": 19038,
+      "estimatedTokensCharsDiv4": 4760,
+      "withOperatorEstimatedTokens": 4962
+    },
+    "monthly-report": {
+      "name": "monthly-report",
+      "mcpCalls": 3,
+      "tools": [
+        "professional",
+        "professional",
+        "professional"
+      ],
+      "serializedResponseChars": 14993,
+      "argumentChars": 526,
+      "paginationRequests": 3,
+      "inventoryIdentities": 7,
+      "simulatedLocalConfirmations": 0,
+      "elapsedMs": 128.72510000000148,
+      "baseAndDiscoveryChars": 2656,
+      "loadedSkillChars": 789,
+      "loadedReferenceChars": 4852,
+      "usedSchemaChars": 611,
+      "measurableChars": 23901,
+      "estimatedTokensCharsDiv4": 5976,
+      "withOperatorEstimatedTokens": 6178
+    },
+    "performance-review": {
+      "name": "performance-review",
+      "mcpCalls": 5,
+      "tools": [
+        "professional",
+        "professional",
+        "professional",
+        "professional",
+        "read"
+      ],
+      "serializedResponseChars": 21969,
+      "argumentChars": 832,
+      "paginationRequests": 4,
+      "inventoryIdentities": 9,
+      "simulatedLocalConfirmations": 0,
+      "elapsedMs": 158.84150000000045,
+      "baseAndDiscoveryChars": 2656,
+      "loadedSkillChars": 886,
+      "loadedReferenceChars": 4852,
+      "usedSchemaChars": 1586,
+      "measurableChars": 31949,
+      "estimatedTokensCharsDiv4": 7988,
+      "withOperatorEstimatedTokens": 8190
+    },
+    "large-monthly-report": {
+      "name": "large-monthly-report",
+      "mcpCalls": 11,
+      "tools": [
+        "professional",
+        "professional",
+        "professional",
+        "professional",
+        "professional",
+        "professional",
+        "professional",
+        "professional",
+        "professional",
+        "professional",
+        "professional"
+      ],
+      "serializedResponseChars": 77736,
+      "argumentChars": 3522,
+      "paginationRequests": 11,
+      "inventoryIdentities": 77,
+      "simulatedLocalConfirmations": 0,
+      "elapsedMs": 715.5110000000004,
+      "baseAndDiscoveryChars": 2656,
+      "loadedSkillChars": 789,
+      "loadedReferenceChars": 4852,
+      "usedSchemaChars": 611,
+      "measurableChars": 86644,
+      "estimatedTokensCharsDiv4": 21661,
+      "withOperatorEstimatedTokens": 21864
+    }
+  }
+}

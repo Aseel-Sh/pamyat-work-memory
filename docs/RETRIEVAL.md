@@ -7,9 +7,11 @@ runtime and dependencies.
 
 ## MCP interfaces
 
-The seven existing tool names remain: `search`, `read`, `write`, `link`, `log`,
+Legacy unconfigured mode retains seven tools: `search`, `read`, `write`, `link`, `log`,
 `lint`, `projects`. Iteration 3 adds `capture`, `review`, `apply` in configured
-mode; legacy mode still exposes seven tools. Existing `search`
+mode. Iteration 4.6 removes configured `write`/`log` and rename exposure and adds
+read-only `contributions`, resulting in nine configured tools. Iteration 5 adds
+read-only `professional`, bringing the current configured total to ten. Existing `search`
 inputs (`query`, `project`, `type`, `tier`, `status`, `tag`, `limit`) and
 programmatic `search`/`searchPages` result fields remain available.
 
@@ -40,7 +42,7 @@ more; raise the server setting if that is appropriate for that client.
 
 Search response:
 
-- `status`: `ok`, `insufficient_evidence`, or `ambiguous_project`; `message`
+- `status`: `ok`, `weak_candidates`, `insufficient_evidence`, or `ambiguous_project`; `message`
   explains limitations. No weak-match answer is generated.
 - `results`: ranked notes with the original id/title/type/tier/status/tags/path/
   score/snippet fields plus `passages` and `passagesTruncated`.
@@ -123,29 +125,29 @@ the conflict without sources.” Use search passages before requesting full note
    kebab-case, filenames and acronym boundaries. Remove common English question
    and stop words. No word-substring search, stemming service, embeddings or
    employer-specific terms. Literal double-quoted phrases are required matches
-   within a candidate section/title context; unquoted adjacent terms gain a
-   phrase bonus.
+   within a candidate section/title context. Stemming and conservative local
+   synonym equivalences are transparent rules, not a model service.
 4. Segment ATX/setext Markdown headings with their nested heading ancestry,
    excluding code-fence headings. Sections do not overlap. Ordinary prose,
    lists and fenced code remain source data. A window keeps adjacent lines and
    lists around matching content rather than the start of a long unrelated note.
-5. Require at least half the extracted terms and at least two terms for a
-   multi-term question. A single very common corpus term is not enough on its
-   own; quotes/listing provide an explicit alternative. Body-only project
-   mentions are weaker than metadata/title/section matches.
-6. Rank with coverage, local inverse document-frequency weights, title/alias/id,
-   tags, headings and phrase bonuses. Require local evidence for multi-term
-   questions rather than only repeated title words. Stable path/line tie-breaking
-   replaces arbitrary or synthesized-date recency. Select capped per-note
-   nonoverlapping passages and collapse mirrored/repeated excerpts. This is a
-   heuristic lexical system and can miss paraphrases or return incidental
-   matches (the evaluation retains one irrelevant secondary hit).
+5. Generate candidates with one local anchor, preserving literal quoted constraints.
+   Rank using in-memory BM25 with heading/title boosts, then separately classify
+   evidence sufficiency using multiple anchors, constrained identifiers/phrases,
+   or a rare single-term query. Small auditable stemming/synonym groups live in
+   `src/lexical.ts`; they do not establish semantic truth.
+6. Return strong candidates in `results`. When none exist, expose at most two
+   bounded `weakCandidates` separately for inspection/clarification, never as
+   factual answers. Preserve path/line ordering, conflict groups, limits,
+   revisions and mirrored-passage collapse.
 
-Project membership can be documented via a `projects` frontmatter string/array,
-title/id/aliases/tags, section text or a weaker body mention. No frontmatter is
-required. Metadata `projects` values can be canonical ids or configured names.
-Relationships never replace query evidence and their labels do not invent
-reverse edges or imply truth.
+Project membership precedence: managed-record Projects, explicit page projects,
+configured `projects[].folders`, then title/section/body inference. Explicit arrays
+support several projects; unknown explicit values do not fall back to mentions.
+Longest names beat embedded shorter names. Overlapping folder mappings union.
+Related traversal remains opt-in and labeled. Legacy inference can still mistake
+an incidental unique body mention for membership. This is relevance, not an access
+boundary; use explicit metadata when reliable scope matters.
 
 ## Evidence and uncertainty
 
@@ -225,3 +227,11 @@ needed for the measured scale. Read-only mode has no filesystem mutations.
 Directory and metadata scanning remains O(number of files), so cold performance
 and filesystem latency remain real limits. See [BENCHMARKS.md](BENCHMARKS.md)
 for measured latency, memory, quality and reproducibility.
+
+## Iteration 4.6 source fidelity
+
+Managed records split retrieval windows to retain their own project/evidence
+associations. Evidence labels give actual record line spans; mixed overlaps are
+explicit. Blank lines, indentation, fences and long truncated lines retain exact
+source spans, with partial-line truncation flagged. Exact lines do not prove query
+sufficiency. See [measurements and limitations](ITERATION-4.6.md).

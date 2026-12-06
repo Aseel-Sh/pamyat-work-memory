@@ -2,7 +2,7 @@
 
 Use this customized checkout, not `npm install -g github:psy-op/Pamyat`, which
 installs unmodified upstream. Copy the checkout/commit to the work laptop using
-an approved method, or clone a private repository that contains this commit.
+an approved method, or use the separately sanitized public repository. Do not push this local development branch directly.
 No real vault contents are needed to build or run tests.
 
 ## 1. Install and verify locally
@@ -10,11 +10,10 @@ No real vault contents are needed to build or run tests.
 Install an approved Node.js version >=22 and Claude Code. This iteration was
 tested on Windows with Node 24.13.1 and npm 11.8.0. Git is needed if cloning.
 
-In PowerShell, set the checkout path for that machine. The path below is the
-development checkout used for this iteration:
+In PowerShell, set the checkout path for that machine. The path below is a portable example:
 
 ```powershell
-$repoPath = 'C:/Tools/Pamyat'
+$repoPath = 'C:\Tools\pamyat-work-memory'
 Set-Location -LiteralPath $repoPath
 node --version
 npm ci --ignore-scripts
@@ -35,7 +34,7 @@ notepad "$repoPath\config\work.local.json"
 ```
 
 Edit `vaultPath` to the existing vault's absolute path, for example
-`"C:/Work/Obsidian Vault"`. Forward slashes avoid JSON escaping
+`"C:/Users/YourName/Documents/Work Vault"`. Forward slashes avoid JSON escaping
 problems. Set `folders` to your existing folder names, review exclusions, and
 replace the fictional project registry with your own local project ids, names,
 aliases, abbreviations and relationships. Keep `readOnly: true` for the first
@@ -50,7 +49,7 @@ Minimal configuration:
 
 ```json
 {
-  "vaultPath": "C:/Work/Obsidian Vault",
+  "vaultPath": "C:/Users/YourName/Documents/Work Vault",
   "readOnly": true,
   "folders": {"entity": "Projects", "concept": "Knowledge"},
   "excludeFolders": ["Personal"]
@@ -132,8 +131,8 @@ official MCP SDK client instead.
 
 Ask Claude Code to list Pamyat tools, call `projects`, resolve a project using
 an abbreviation, call `search` with that project, and `read` one returned note.
-Expect ten tools in configured mode: `search`, `read`, `write`, `link`, `log`,
-`lint`, `projects`, `capture`, `review`, `apply`. Legacy mode without JSON work
+Expect ten tools in configured mode: `search`, `read`, `link` (backlinks only),
+`lint`, `projects`, `capture`, `review`, `apply`, `contributions`, `professional`. Legacy mode without JSON work
 configuration retains seven. The same server registration is used; restart
 Claude Code after rebuilding.
 For duplicate filenames, use the exact relative `.md` path shown in search.
@@ -246,3 +245,32 @@ opt-in [Claude skills and a private Windows launcher](WORKFLOWS.md), with read-o
 initial verification, update/removal and manual acceptance instructions. No actual
 work-laptop installation, automatic hook, transcript workflow or external
 integration was performed during development.
+
+## Iteration 4.6 additions
+
+Read [the iteration report](ITERATION-4.6.md) and [contribution schema](CONTRIBUTIONS.md).
+Keep the private profile and configuration outside the vault and source control.
+Regenerate an unchanged owned profile with `work-profile-update` using the existing
+setup instructions; verification rejects a later overlap with the vault.
+Optional `projects[].folders` maps existing vault-relative project folders; it
+moves no notes and controls no access. Explicit record/page projects take precedence.
+
+For several proposals, the operator can open one independent local terminal:
+
+```powershell
+node "$repoPath/dist/index.js" capture-queue PROPOSAL_ID_1 PROPOSAL_ID_2 --config C:/Private/pamyat/work.local.json
+```
+
+Replace the placeholders with exact returned ids. Review every full diff and source,
+and individually type `approve FINGERPRINT`, `reject FINGERPRINT` or `skip` with the
+actual fingerprint. The queue creates receipts only; ask Claude to apply approved ids.
+Never ask Claude to run this command or provide terminal confirmation.
+
+## Iteration 5 professional workflows
+
+The plugin now has nine skills, including goals, progress and performance-review.
+Rebuild/test and update your owned private profile before a fresh session; keep
+local config/profile outside the vault. See [professional setup and interfaces](PROFESSIONAL.md)
+and [measurements/examples](ITERATION-5.md). Reports are drafts and do not save/share
+by default. Optional category report maps to synthesis (or a configured existing
+folder); goal snapshots reuse professional. No new runtime dependencies or services.

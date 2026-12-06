@@ -29,13 +29,17 @@ Windows session activation, fictional SDK workflow evaluations/tests and docs.
 Configured server guidance was refined; backend tools, policies and algorithms
 remain compatible. No additional runtime dependency or automatic hook was added.
 
-Publication includes the Iteration 4.5 benchmark harness and measurements.
-Third-party source checkouts, compiled competitor components and downloaded
-datasets are not redistributed. LongMemEval-derived source identifiers, dates
-and retrieval measurements retain attribution and the MIT notice under
-evaluation/iteration45/licenses/LongMemEval-MIT.txt. No LoCoMo dataset content
-or Basic Memory source is included.
+Iteration 4.6 changes local retrieval ranking/sufficiency, project membership,
+source-line and capture-marker handling; adds structured contribution events and
+complete paginated enumeration; adds a local per-proposal review queue; and reduces
+Claude integration guidance/tool exposure. It preserves upstream legacy mode and
+licenses, with no new production dependency. New benchmark fixtures are fictional.
+Benchmark-only third-party components remain unvendored and pinned/attributed in
+evaluation/iteration45/versions.json; no competitor source or dataset is redistributed.
 
-The customized implementation is published as a consolidated commit above the
-original upstream commit, preserving the Apache-2.0 license and this attribution.
-Local development history is intentionally not part of the publication history.
+Iteration 5 adds professional goal snapshots, shared complete contribution collection,
+read-only period/goal/evidence inventories and conservative status rollup; retains
+distinct mirrored citations; adds three conditional professional skills and fictional
+multi-month examples/evaluations; and uses existing reviewed capture for saved drafts.
+The production dependency set is unchanged. Upstream Apache-2.0 licensing and legacy
+behavior remain. No external AI service, database, automatic capture or scheduled reporting is added.

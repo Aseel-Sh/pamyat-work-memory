@@ -28,10 +28,10 @@ async function local(t: { after(fn: () => Promise<unknown>): void }) {
 
 test("Claude artifacts are loadable plugin skills with resolvable progressive references and no tool preapproval", async () => {
   const manifest = JSON.parse(await fs.readFile(path.join(plugin, ".claude-plugin/plugin.json"), "utf8"));
-  assert.equal(manifest.name, "pamyat"); assert.equal(manifest.version, "0.4.0");
+  assert.equal(manifest.name, "pamyat"); assert.equal(manifest.version, "0.5.0");
   assert.deepEqual(Object.keys(manifest).sort(), ["description", "license", "name", "version"]);
   const names = (await fs.readdir(path.join(plugin, "skills"))).sort();
-  assert.deepEqual(names, ["learn", "recall", "troubleshooting", "update-notes", "work-log", "wrap-up"]);
+  assert.deepEqual(names, ["goals", "learn", "performance-review", "progress", "recall", "troubleshooting", "update-notes", "work-log", "wrap-up"]);
   for (const name of names) {
     const raw = await fs.readFile(path.join(plugin, "skills", name, "SKILL.md"), "utf8");
     const skill = matter(raw); assert.equal(skill.data.name, name); assert.ok(skill.data.description.length < 350);
@@ -51,7 +51,7 @@ test("Claude artifacts are loadable plugin skills with resolvable progressive re
 test("natural-language acceptance examples cover capture, recall, skip and session reuse without installing a keyword router", async () => {
   const cases = JSON.parse(await fs.readFile(path.join(integration, "examples/workflow-cases.json"), "utf8")) as { prompt: string; workflow: string | null; memory: string; expected: string }[];
   const names = await fs.readdir(path.join(plugin, "skills"));
-  assert.equal(cases.length, 13);
+  assert.equal(cases.length, 16);
   for (const example of cases) { assert.ok(example.prompt && example.expected); if (example.workflow) assert.ok(names.includes(example.workflow)); }
   assert.equal(cases.filter((c) => c.memory === "skip").length, 2);
   assert.equal(cases.filter((c) => c.memory === "reuse_session").length, 1);
@@ -143,8 +143,9 @@ test("SDK grouped wrap-up permits partial success while stale proposals and read
   const knowledge = await f.call("capture", { request: { ...clarification, target: { path: projectPath, revision: target.revision } } });
   await f.search("ALN individual diagnostics contribution 2026-11-18"); const work = await f.call("capture", { request: contribution });
   await f.approve(knowledge); await f.approve(work);
+  assert.equal((await f.apply(work)).status, "applied");
   await fs.appendFile(path.join(f.vaultRoot, projectPath), "\nHuman external edit after proposal.\n");
-  assert.equal((await f.apply(work)).status, "applied"); assert.equal((await f.apply(knowledge)).status, "stale_revision");
+  assert.equal((await f.apply(knowledge)).status, "stale_revision");
   assert.ok(await f.vault.load(String(work.path))); assert.match(await fs.readFile(path.join(f.vaultRoot, projectPath), "utf8"), /Human external edit/);
   const ro = await fixture(t, true); assert.equal((await ro.call("capture", { request: userFact })).status, "read_only");
   assert.ok(!(await fs.readdir(ro.vaultRoot)).includes(".pamyat"));

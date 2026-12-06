@@ -15,6 +15,7 @@ const projectSchema = z.object({
   name: z.string().trim().min(1),
   aliases: z.array(z.string().trim().min(1)).default([]),
   abbreviations: z.array(z.string().trim().min(1)).default([]),
+  folders: z.array(relativePath.refine(p => p.length > 0)).optional(),
   relationships: z.array(z.object({
     type: z.string().trim().min(1), target: z.string().min(1),
   }).strict()).default([]),
@@ -34,7 +35,7 @@ export const DEFAULT_RETRIEVAL: RetrievalLimits = retrievalSchema.parse({});
 export const DEFAULT_CATEGORIES: Record<string, { type: PageType; folder?: string }> = {
   project: { type: "entity" }, architecture: { type: "synthesis" }, concept: { type: "concept" },
   meeting: { type: "source" }, workflow: { type: "concept" }, troubleshooting: { type: "synthesis" },
-  question: { type: "concept" }, work_log: { type: "journal" }, professional: { type: "entity" },
+  question: { type: "concept" }, work_log: { type: "journal" }, professional: { type: "entity" }, report: { type: "synthesis" },
 };
 export const capturePolicySchema = z.object({
   mode: z.enum(["read_only", "review", "automatic"]).default("review"),

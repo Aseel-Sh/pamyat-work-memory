@@ -11,6 +11,8 @@ import { retrievePages, revision } from "./retrieval.js";
 import { parsePage, slugify } from "./frontmatter.js";
 import { tokens } from "./text.js";
 import { rebuildIndex } from "./index-file.js";
+import { readGoalRecords } from "./goals.js";
+import { readContributionRecords } from "./contributions.js";
 import { withBookkeeping } from "./write-context.js";
 
 export interface CaptureResult { status: string; message: string; [key: string]: unknown; }
@@ -74,6 +76,8 @@ export class CaptureEngine {
     if (proposal.id !== id || hash(canonical(proposal.request)) !== id || fingerprint !== hash(canonical(body)) || !await this.store.verify({ ...body, fingerprint }, signature)) {
       throw new CaptureFailure("rejected", "Proposal integrity check failed; approval cannot authorize modified content.");
     }
+    const denied=await this.store.read<{id:string;fingerprint:string;signature:string}>(`rejections/${id}.json`);
+    if(denied) { const {signature,...payload}=denied; if(!await this.store.verify(payload,signature)||payload.fingerprint!==fingerprint) throw new CaptureFailure("rejected","Rejection receipt integrity failure."); throw new CaptureFailure("rejected","This exact proposal was rejected locally; it cannot be approved or applied."); }
     assertNoSecrets(proposal);
     await this.vault.validateNotePath(proposal.path);
     for (const source of [...proposal.supportingReads, ...proposal.candidates]) await this.vault.validateNotePath(source.path);
@@ -100,6 +104,18 @@ export class CaptureEngine {
       const parsed = captureSchema.safeParse(input);
       if (!parsed.success) throw new CaptureFailure("rejected", "Invalid structured capture fields. No submitted values returned or persisted.");
       const request = parsed.data;
+      if(/```pamyat-(?:contribution|goal)/i.test(JSON.stringify(request))) throw new CaptureFailure("rejected","Use structured professional fields, not embedded record fences in submitted text.");
+      if(request.contribution && request.category!=="work_log") throw new CaptureFailure("rejected","Structured contributions require category work_log.");
+      if(request.goal && (request.category!=="professional"||request.contribution)) throw new CaptureFailure("rejected","Goals require category professional and cannot mix contribution events.");
+      if(request.goal && request.eventDate) {
+        if(request.goal.date&&request.goal.date!==request.eventDate)throw new CaptureFailure("rejected","Goal event dates disagree.");
+        request.goal.date=request.eventDate;
+      }
+      if(request.category==="meeting") parsePage(request.content,"submitted-source");
+      if(request.contribution && request.eventDate) {
+        if(request.contribution.dateRange || request.contribution.date&&request.contribution.date!==request.eventDate) throw new CaptureFailure("rejected","Contribution and submitted event dates disagree.");
+        request.contribution.date=request.eventDate;
+      }
       if (request.content.length > this.policy.maxContentChars || /<!--\s*pamyat:/i.test(JSON.stringify(request))) throw new CaptureFailure("rejected", "Capture content is oversized or contains reserved bookkeeping markers.");
       const categories = { ...DEFAULT_CATEGORIES, ...this.policy.categories };
       if (!Object.hasOwn(categories, request.category)) throw new CaptureFailure("rejected", "Unknown capture category; configure its mapping first.");
@@ -149,15 +165,44 @@ export class CaptureEngine {
       supportingReads.push({ path: page.relPath, revision: revision(page) });
       if (reference === request.source?.note) sourcePage = page;
     }
-    if (request.source?.excerpt && sourcePage && !normalizedContent(sourcePage.body).includes(normalizedContent(request.source.excerpt))) throw new CaptureFailure("rejected", "Submitted source excerpt is not present in the referenced note.");
+    if (request.source?.excerpt && sourcePage) {
+      const sourceText = request.source.note?.headings ? selectSection(sourcePage, request.source.note.headings).text : sourcePage.body;
+      if (!normalizedContent(sourceText).includes(normalizedContent(request.source.excerpt))) throw new CaptureFailure("rejected", "Submitted source excerpt is not present in the claimed source section.");
+    }
     const scan = await this.vault.scanPages();
     if (scan.issues.length) throw new CaptureFailure("rejected", "Retrieve-before-write scan is incomplete. Repair or explicitly exclude unreadable documents before capturing knowledge.");
+    if(request.goal) {
+      const g=request.goal,parsed=scan.pages.map(readGoalRecords);
+      if(parsed.some(p=>p.issues.length))throw new CaptureFailure("rejected","Malformed goal records prevent reliable identity matching.");
+      const all=parsed.flatMap(p=>p.entries),same=all.filter(e=>e.record.goal.id===g.id),exact=same.filter(e=>e.record.goal.eventId===g.eventId);
+      if(exact.length){const matches=exact.every(e=>canonical(e.record.goal)===canonical(g)&&canonical(e.record.projects)===canonical(request.projects)&&e.record.evidenceStatus===request.evidence&&e.record.verification===request.verification&&canonical(e.record.source)===canonical(request.source)&&e.record.contentHash===hash(normalizedContent(request.content)));
+        return {status:matches?"duplicate":"review_required",message:"Goal event already exists; compare it and use a new eventId for a revision.",path:exact[0].path};}
+      if(same.length&&(!g.updateOf||!same.some(e=>e.record.goal.eventId===g.updateOf)))throw new CaptureFailure("rejected","Goal revisions require updateOf referencing an existing event of this goal.");
+      if(!same.length&&g.updateOf)throw new CaptureFailure("rejected","Unknown previous goal event.");
+      if(g.replaces===g.id||g.replaces&&!all.some(e=>e.record.goal.id===g.replaces))throw new CaptureFailure("rejected","Replacement must reference a different existing goal; review each goal separately.");
+      if(g.replaces)for(const entry of all.filter(e=>e.record.goal.id===g.replaces))if(!supportingReads.some(r=>r.path===entry.path))supportingReads.push({path:entry.path,revision:entry.revision});
+      if(same.length&&(!request.target||request.operation!=="append_section"||same.some(e=>e.path!==request.target!.path)))return {status:"review_required",message:"Append the goal revision to its existing exact note/revision.",candidates:same.map(e=>({path:e.path,revision:e.revision}))};
+    }
+    if(request.contribution) {
+      const c=request.contribution, parsed=scan.pages.map(readContributionRecords);
+      if(parsed.some(p=>p.issues.length)) throw new CaptureFailure("rejected","Malformed professional records prevent reliable identity matching; repair or exclude them first.");
+      const records=parsed.flatMap(p=>p.entries),same=records.filter(e=>e.record.contribution.id===c.id);
+      const exact=same.find(e=>e.record.contribution.eventId===c.eventId);
+      if(exact) {
+        const samePayload=canonical(exact.record.contribution)===canonical(c)&&canonical(exact.record.projects)===canonical(request.projects)&&exact.record.evidenceStatus===request.evidence&&exact.record.verification===request.verification&&exact.record.contentHash===hash(normalizedContent(request.content))&&canonical(exact.record.source)===canonical(request.source);
+        return {status:samePayload?"duplicate":"review_required",message:samePayload?"This stable contribution event is already recorded.":"Event identity already exists with different fields; use a new eventId and updateOf to preserve history.",path:exact.path};
+      }
+      if(c.updateOf&&!same.some(e=>e.record.contribution.eventId===c.updateOf)) throw new CaptureFailure("rejected","updateOf must identify an existing event of this contribution.");
+      if(same.length&&(!request.target||request.operation==="create"||same.some(e=>e.path!==request.target!.path))) return {status:"review_required",message:"Read the existing stable contribution note and submit an incremental target/revision.",candidates:same.map(e=>({path:e.path,revision:e.revision}))};
+      const related=records.filter(e=>c.taskReference&&e.record.contribution.taskReference===c.taskReference&&e.record.contribution.id!==c.id);
+      if(related.length&&!request.decisionReason)return {status:"review_required",message:"The task reference already appears under another identity. Compare before deciding this is separate work.",candidates:related.map(e=>({path:e.path,revision:e.revision}))};
+    }
     const key = contentKey(request);
     const duplicate = scan.pages.find((page) => (page.relPath !== request.source?.note?.path || page.relPath === request.target?.path) && alreadyPresent(page, request, key));
     if (duplicate) return { status: "duplicate", message: "Exact knowledge is already present; no note or section was created.", path: duplicate.relPath };
     const query = request.title + " " + tokens(request.content).slice(0, 8).join(" ");
     const retrieval = retrievePages(scan.pages, { query, projects: request.projects, limit: 5 }, this.vault.options.projects, this.vault.limits);
-    const candidates = retrieval.results.filter((hit) => hit.relPath !== request.source?.note?.path || hit.relPath === request.target?.path).map((hit) => ({ path: hit.relPath, revision: revision(scan.pages.find((page) => page.relPath === hit.relPath)!),
+    const candidates = [...retrieval.results,...(retrieval.weakCandidates??[])].filter((hit) => hit.relPath !== request.source?.note?.path || hit.relPath === request.target?.path).map((hit) => ({ path: hit.relPath, revision: revision(scan.pages.find((page) => page.relPath === hit.relPath)!),
       snippet: hit.snippet, evidence: [...new Set(hit.passages.flatMap((p) => p.evidence.map((e) => e.kind)))] }));
     // Search intentionally collapses mirrored excerpts for context efficiency;
     // mutation target selection must still expose their distinct source paths.
@@ -203,6 +248,8 @@ export class CaptureEngine {
     assertNoSecrets(after);
     try { parsePage(after, path.posix.basename(relative, ".md")); } catch { throw new CaptureFailure("rejected", "Proposed Markdown frontmatter is invalid or executable; nothing was persisted."); }
     const reasons: string[] = [];
+    if(request.goal||request.category==="report") reasons.push("professional goals and saved reports require local review");
+    if(request.contribution) reasons.push("professional event identities and attribution require local review");
     if (!["create", "append_section"].includes(operation)) reasons.push("operation requires human review");
     if (candidates.length > (target ? 1 : 0)) reasons.push("possible duplicate or ambiguous/related targets");
     if (request.conflict || candidates.some((c) => c.evidence.includes("potential_conflict") || c.evidence.includes("superseded"))) reasons.push("explicit potential conflict or historical decision");
@@ -222,7 +269,7 @@ export class CaptureEngine {
       const transaction = await this.store.read<Transaction>(`transactions/${name}`);
       if (transaction?.phase === "complete") continue;
       const pending = await this.store.read<Proposal>(`proposals/${name}`);
-      if (pending && Date.parse(pending.expiresAt) > this.now()) pendingCount++;
+      if (pending && Date.parse(pending.expiresAt) > this.now() && !await this.store.read(`rejections/${pending.id}.json`)) pendingCount++;
     }
     if (pendingCount >= this.policy.maxPendingProposals) throw new CaptureFailure("rejected", "Proposal storage limit reached. Inspect/archive local capture history before adding more.");
     if (request.requestId && !requestAlreadyBound) await this.store.write(`requests/${hash(request.requestId)}.json`, { id }, true);
@@ -294,6 +341,19 @@ export class CaptureEngine {
     }));
   }
 
+  /** Local operator action only; deliberately absent from MCP. */
+  async rejectLocally(id:string,fingerprint:string):Promise<CaptureResult> {
+    return this.guarded(async()=>{this.store.assertEnabled();return this.store.locked(async()=>{
+      const p=await this.loadProposal(id);this.assertFresh(p);
+      if(p.fingerprint!==fingerprint)throw new CaptureFailure("rejected","Proposal fingerprint differs.");
+      const tx=await this.store.read<Transaction>(`transactions/${id}.json`);
+      if(tx?.phase==="complete")return this.receipt(tx,true);
+      const payload={id,fingerprint,rejectedAt:new Date(this.now()).toISOString()};
+      await this.store.write(`rejections/${id}.json`,{...payload,signature:await this.store.sign(payload)},true);
+      return {status:"rejected",message:"Exact proposal rejected; no note changed.",id};
+    });});
+  }
+
   private receipt(tx: Transaction, replayed = false): CaptureResult {
     return { status: tx.phase === "complete" ? replayed ? "duplicate" : tx.noteWritten ? "applied" : "no_change" : "partially_completed",
       message: tx.phase === "complete" ? replayed ? "This proposal is consumed; no second mutation was performed." : tx.noteWritten ? "Note saved; catalog and audit maintenance completed." : "Proposal consumed without changing the note." : "A change needs local recovery. Note and maintenance outcomes are reported separately.",
@@ -322,6 +382,19 @@ export class CaptureEngine {
     await this.validateRevisions(proposal);
     const scan = await this.vault.scanPages();
     if (scan.issues.length) throw new CaptureFailure("rejected", "Pre-commit retrieval scan is incomplete; no note was written.");
+    if(proposal.request.goal) {
+      const g=proposal.request.goal,parsed=scan.pages.map(readGoalRecords);
+      if(parsed.some(p=>p.issues.length))throw new CaptureFailure("rejected","Goal identity scan is incomplete.");
+      const same=parsed.flatMap(p=>p.entries).filter(e=>e.record.goal.id===g.id);
+      if(same.some(e=>e.record.goal.eventId===g.eventId||e.path!==proposal.path)||proposal.request.operation==="create"&&same.length)throw new CaptureFailure("stale_revision","Goal identity changed after proposal; refresh and review.");
+    }
+    if(proposal.request.contribution) {
+      const c=proposal.request.contribution,parsed=scan.pages.map(readContributionRecords);
+      if(parsed.some(p=>p.issues.length))throw new CaptureFailure("rejected","Professional identity scan is incomplete.");
+      const same=parsed.flatMap(p=>p.entries).filter(e=>e.record.contribution.id===c.id);
+      if(same.some(e=>e.record.contribution.eventId===c.eventId)||same.some(e=>e.path!==proposal.path)||proposal.request.operation==="create"&&same.length)
+        throw new CaptureFailure("stale_revision","Contribution identity appeared or changed after proposal; refresh and review a new update.");
+    }
     const duplicate = scan.pages.find((page) => (page.relPath !== proposal.request.source?.note?.path || page.relPath === proposal.path) && alreadyPresent(page, proposal.request, proposal.captureKey));
     let tx: Transaction = { id: proposal.id, fingerprint: proposal.fingerprint, path: proposal.path,
       phase: "prepared", noteWritten: false, index: "pending", audit: "pending" };
@@ -332,7 +405,7 @@ export class CaptureEngine {
     }
     if (automatic) {
       const fresh = retrievePages(scan.pages, { query: proposal.request.title + " " + tokens(proposal.request.content).slice(0,8).join(" "), projects: proposal.request.projects }, this.vault.options.projects, this.vault.limits);
-      if (fresh.results.some((hit) => hit.relPath !== proposal.path && hit.relPath !== proposal.request.source?.note?.path)) {
+      if ([...fresh.results,...(fresh.weakCandidates??[])].some((hit) => hit.relPath !== proposal.path && hit.relPath !== proposal.request.source?.note?.path)) {
         return { status: "review_required", message: "New possible related/duplicate evidence appeared after preparation. Automatic application refused; use local review.", id: proposal.id };
       }
     }

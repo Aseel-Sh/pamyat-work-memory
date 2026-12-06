@@ -1,0 +1,16 @@
+{
+  "fictional": true,
+  "october": {
+    "identities": ["conflicting-task", "diagnostics", "lease-learning", "logging-subtask", "retry-fix", "shared-rollout", "unknown-date"],
+    "statuses": {"conflicting-task":"ambiguous","diagnostics":"ongoing","lease-learning":"ongoing","logging-subtask":"completed","retry-fix":"completed","shared-rollout":"completed","unknown-date":"ambiguous"},
+    "individualIdentities": ["conflicting-task","diagnostics","lease-learning","logging-subtask","retry-fix"],
+    "reliabilityIdentities": ["diagnostics","logging-subtask","retry-fix"],
+    "legacyContributions": 1,
+    "legacyGoals": 1,
+    "unknownDates": 1,
+    "unresolvedGoalReferences": 1,
+    "retrySourceCitations": 4
+  },
+  "septemberToNovemberIdentities": 9,
+  "largeOctoberIdentities": 77
+}

@@ -41,7 +41,7 @@ export async function evaluateWorkflows() {
         const knowledge = await call("capture", { request: { ...clarification, target: { path: projectPath, revision: target.revision } } });
         await search("ALN individual envelope diagnostics contribution 2026-11-18");
         const work = await call("capture", { request: contribution });
-        for (const proposal of [knowledge, work]) { await approve(proposal); assert.equal((await apply(proposal)).status, "applied"); }
+        for (const proposal of [work, knowledge]) { await approve(proposal); assert.equal((await apply(proposal)).status, "applied"); }
       }
       const sum = (key: keyof Omit<CallMeasurement, "tool">) => fixture.calls.reduce((n, call) => n + call[key], 0);
       reports.push({ name, mcpCalls: fixture.calls.length, tools: fixture.calls.map((c) => c.tool),

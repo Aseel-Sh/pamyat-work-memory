@@ -1,0 +1,72 @@
+{
+  "metrics": {
+    "questions": 21,
+    "positiveQuestions": 17,
+    "recallAt5": 1,
+    "precisionAt5": 0.23529411764705888,
+    "precisionOfReturnedAt5": 0.9705882352941176,
+    "mrrAt5": 1,
+    "insufficientEvidenceAccuracy": 1
+  },
+  "paths": [
+    [
+      "Aurora/Architecture.md"
+    ],
+    [
+      "Cedar/Technical.md"
+    ],
+    [
+      "Aurora/Architecture.md"
+    ],
+    [
+      "Aurora/Meetings/2026-09-10.md"
+    ],
+    [
+      "Aurora/Troubleshooting.md"
+    ],
+    [
+      "Cedar/Technical.md"
+    ],
+    [
+      "Cedar/Technical.md"
+    ],
+    [
+      "Knowledge/Identifiers.md"
+    ],
+    [
+      "Cedar/Decisions/current.md",
+      "Cedar/Decisions/old.md"
+    ],
+    [
+      "Cedar/Meetings/security.md",
+      "Cedar/Meetings/retention.md"
+    ],
+    [
+      "Aurora/Long.md",
+      "Aurora/Worklog.md"
+    ],
+    [
+      "Aurora/Worklog.md"
+    ],
+    [
+      "Knowledge/mTLS.md"
+    ],
+    [
+      "Research/Speculation.md"
+    ],
+    [
+      "Cedar/Architecture.md",
+      "Aurora/Architecture.md"
+    ],
+    [
+      "Cedar/Architecture.md"
+    ],
+    [
+      "Quartz/Overview.md"
+    ],
+    [],
+    [],
+    [],
+    []
+  ]
+}

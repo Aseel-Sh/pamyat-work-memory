@@ -1,6 +1,7 @@
 import { Project, projectNames } from "./config.js";
 import { LoadedPage } from "./vault.js";
 import { literalMatches, normalize } from "./text.js";
+import { recordMembership } from "./passages.js";
 
 export interface ProjectSelection {
   direct: string[]; related: string[];
@@ -47,19 +48,25 @@ export function selectProjects(registry: Project[], query: string, explicit: str
   return { direct, related, relationships, query: cleaned, ambiguous, expansionTruncated };
 }
 
-export interface ProjectMatch { id: string; match: "direct" | "related"; basis: "metadata" | "title" | "section" | "body"; }
-export function matchProjects(page: LoadedPage, section: string, registry: Project[], selection: ProjectSelection): ProjectMatch[] {
-  const metadata = page.rawMetadata ?? page.frontmatter;
-  const declared = Array.isArray(metadata.projects) ? metadata.projects.map(String) : typeof metadata.projects === "string" ? [metadata.projects] : [];
-  const title = [page.frontmatter.title, page.id, ...page.frontmatter.aliases, ...page.frontmatter.tags].join(" ");
-  const matches: ProjectMatch[] = [];
-  for (const id of [...selection.direct, ...selection.related]) {
-    const project = registry.find((p) => p.id === id)!;
-    const names = projectNames(project);
-    const contains = (text: string) => names.some((name) => literalMatches(text, name).length);
-    const basis = declared.some((d) => names.some((n) => normalize(n) === normalize(d))) ? "metadata" :
-      contains(title) ? "title" : contains(section) ? "section" : contains(page.body) ? "body" : undefined;
-    if (basis) matches.push({ id, match: selection.direct.includes(id) ? "direct" : "related", basis });
-  }
-  return matches;
+export interface ProjectMatch { id: string; match: "direct" | "related"; basis: "metadata" | "folder" | "record" | "title" | "section" | "body"; }
+export function matchProjects(page: LoadedPage, section: string, registry: Project[], selection: ProjectSelection, span?: {startLine:number;endLine:number}): ProjectMatch[] {
+ const metadata=page.rawMetadata??page.frontmatter;
+ const declared=Array.isArray(metadata.projects)?metadata.projects.map(String):typeof metadata.projects==="string"?[metadata.projects]:[];
+ const resolve=(names:string[])=>registry.filter(p=>names.some(d=>projectNames(p).some(n=>normalize(n)===normalize(d)))).map(p=>p.id);
+ const mentions=(text:string)=>{
+  const ranges=registry.flatMap(p=>projectNames(p).flatMap(n=>literalMatches(text,n).map(r=>({...r,id:p.id}))));
+  return [...new Set(ranges.filter(a=>!ranges.some(b=>b.end-b.start>a.end-a.start&&b.start<=a.start&&b.end>=a.end)).map(r=>r.id))];
+ };
+ const record=span?recordMembership(page,span):undefined;
+ const folders=registry.filter(p=>p.folders?.some(f=>normalize(page.relPath).startsWith(normalize(f)+"/"))).map(p=>p.id);
+ let ids:string[], basis:ProjectMatch["basis"];
+ if(record!==undefined){ids=resolve(record);basis="record";}
+ else if(declared.length){ids=resolve(declared);basis="metadata";}
+ else if(folders.length){ids=folders;basis="folder";}
+ else { const title=mentions([page.frontmatter.title,page.id,...page.frontmatter.aliases].join(" "));
+  if(title.length){ids=title;basis="title";}
+  else {const local=mentions(section);if(local.length===1){ids=local;basis="section";}
+   else {const body=section===page.body?local:mentions(page.body);ids=body.length===1?body:[];basis="body";}}
+ }
+ return [...selection.direct,...selection.related].filter(id=>ids.includes(id)).map(id=>({id,match:selection.direct.includes(id)?"direct":"related",basis}));
 }

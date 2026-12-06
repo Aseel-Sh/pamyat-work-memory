@@ -3,7 +3,8 @@ import { createHash } from "node:crypto";
 import { DEFAULT_RETRIEVAL, Project, RetrievalLimits } from "./config.js";
 import { LoadedPage, ScanIssue, Vault } from "./vault.js";
 import { PageType, Status, Tier } from "./frontmatter.js";
-import { availableDates, evidence, excerpt, Section, sections } from "./passages.js";
+import { availableDates, evidence, excerpt, Section, sections, retrievalSections } from "./passages.js";
+import { lexicalTerms, termCounts } from "./lexical.js";
 import { matchProjects, ProjectMatch, ProjectSelection, selectProjects } from "./project-retrieval.js";
 import { normalize, planQuery, tokens } from "./text.js";
 
@@ -24,9 +25,10 @@ export interface RetrievalHit {
   relPath: string; updated: string; score: number; snippet: string; passages: PassageResult[];
   passagesTruncated: boolean;
 }
-interface Candidate { page: LoadedPage; section: Section; score: number; matched: string[]; reasons: string[]; projects: ProjectMatch[]; }
+interface Candidate { page: LoadedPage; section: Section; score: number; matched: string[]; reasons: string[]; projects: ProjectMatch[]; strength?: "strong" | "weak"; }
 export interface RetrievalResponse {
-  status: "ok" | "insufficient_evidence" | "ambiguous_project";
+  status: "ok" | "insufficient_evidence" | "ambiguous_project" | "weak_candidates";
+  weakCandidates?: RetrievalHit[];
   message: string;
   results: RetrievalHit[];
   projects: Pick<ProjectSelection, "direct" | "related" | "relationships" | "expansionTruncated">;
@@ -51,70 +53,51 @@ function appliedLimits(options: RetrievalLimits, query: RetrievalQuery) {
 }
 
 /** WeakMaps reuse derived sections/tokens only while their source document is cached. */
-const prepared = new WeakMap<LoadedPage, { section: Section; text: string; terms: Set<string>; headings: Set<string> }[]>();
+const prepared = new WeakMap<LoadedPage, { section: Section; text: string; terms: Set<string>; headings: Set<string>; counts: Map<string,number>; length: number }[]>();
 function prepare(page: LoadedPage) {
   let document = prepared.get(page);
   if (!document) {
-    document = sections(page).map((section) => ({ section, text: normalize(section.text),
-      terms: new Set(tokens(section.text)), headings: new Set(tokens(section.headings.join(" "))) }));
+    document = retrievalSections(page).map((section) => { const counts=termCounts(section.text); return { section, text: normalize(section.text),
+      terms: new Set(counts.keys()), headings: new Set(lexicalTerms(section.headings.join(" "))), counts, length: [...counts.values()].reduce((a,b)=>a+b,0) }; });
     prepared.set(page, document);
   }
   return document;
 }
 
 function rank(pages: LoadedPage[], query: RetrievalQuery, registry: Project[], selection: ProjectSelection): Candidate[] {
-  const plan = planQuery(selection.query);
-  const projectListing = !plan.terms.length && !plan.phrases.length && selection.direct.length > 0;
-  const filterListing = !query.query?.trim() && (query.type || query.tier || query.status || query.tag);
-  const allListing = !query.query?.trim(); // Preserve original empty-query listing clients.
-  if (!plan.terms.length && !plan.phrases.length && !projectListing && !filterListing && !allListing) return [];
-  const documentFrequency = new Map<string, number>();
-  for (const term of plan.terms) documentFrequency.set(term, pages.filter((p) => prepare(p).some((s) => s.terms.has(term))).length);
-  const idf = (term: string) => 1 + Math.log(1 + pages.length / (1 + (documentFrequency.get(term) ?? 0)));
-  const candidates: Candidate[] = [];
-  for (const page of pages) {
-    const fm = page.frontmatter;
-    if (query.type && fm.type !== query.type || query.tier && fm.tier !== query.tier ||
-      query.status && fm.status !== query.status || query.tag && !fm.tags.includes(query.tag)) continue;
-    const title = new Set(tokens([fm.title, fm.id, ...fm.aliases].join(" ")));
-    const tags = new Set(tokens(fm.tags.join(" ")));
-    for (const data of prepare(page)) {
-      const projectMatches = matchProjects(page, data.section.text, registry, selection);
-      if (selection.direct.length && !projectMatches.length) continue;
-      const phraseFields = [normalize(fm.title), data.text, ...data.section.headings.map(normalize)];
-      if (!plan.phrases.every((phrase) => phraseFields.some((text) => text.includes(phrase)))) continue;
-      const matched = plan.terms.filter((term) => data.terms.has(term) || title.has(term) || tags.has(term));
-      const localMatches = plan.terms.filter((term) => data.terms.has(term));
-      const coverage = plan.terms.length ? matched.length / plan.terms.length : 1;
-      if (!projectListing && !allListing && !filterListing) {
-        if (coverage < 0.5 || matched.length < Math.min(2, plan.terms.length)) continue;
-        if (plan.terms.length > 1 && !localMatches.length) continue;
-        // A common word alone is not evidence; quoted phrases can make it specific.
-        if (matched.length === 1 && !plan.phrases.length && (documentFrequency.get(matched[0]) ?? 0) / pages.length > 0.6) continue;
-      }
-      let score = coverage * 12;
-      const reasons = [`query coverage ${matched.length}/${plan.terms.length}`];
-      for (const term of matched) {
-        score += idf(term) * (data.terms.has(term) ? 2 : 0);
-        if (data.headings.has(term)) score += idf(term) * 3;
-        if (title.has(term)) score += idf(term) * 4;
-        if (tags.has(term)) score += idf(term);
-      }
-      const phrases = plan.adjacent.filter((phrase) => data.text.includes(phrase)).length;
-      score += phrases * 4 + plan.phrases.length * 16;
-      if (phrases || plan.phrases.length) reasons.push("phrase match");
-      if (matched.some((term) => data.headings.has(term))) reasons.push("heading match");
-      if (matched.some((term) => title.has(term))) reasons.push("title/alias/id match");
-      // Prefer actual section evidence over a title repeated above unrelated prose.
-      if (plan.terms.length && !localMatches.length) score *= 0.4;
-      if (projectMatches.some((m) => m.match === "direct")) score += 2;
-      if (projectMatches.every((m) => m.basis === "body") && projectMatches.length) {
-        score *= 0.65; reasons.push("incidental body-only project mention downweighted");
-      }
-      candidates.push({ page, section: data.section, score, matched, reasons, projects: projectMatches });
-    }
+ const plan=planQuery(selection.query), terms=lexicalTerms(selection.query,true);
+ const listing=(!terms.length && selection.direct.length>0)||!query.query?.trim();
+ if(!terms.length&&!plan.phrases.length&&!listing)return [];
+ const all=pages.flatMap(prepare),avg=all.reduce((sum,s)=>sum+s.length,0)/Math.max(1,all.length);
+ const df=new Map(terms.map(term=>[term,all.filter(s=>s.terms.has(term)).length]));
+ const candidates:Candidate[]=[];
+ for(const page of pages){
+  const fm=page.frontmatter;
+  if(query.type&&fm.type!==query.type||query.tier&&fm.tier!==query.tier||query.status&&fm.status!==query.status||query.tag&&!fm.tags.includes(query.tag))continue;
+  const title=new Set(lexicalTerms([fm.title,fm.id,...fm.aliases].join(" ")));
+  for(const data of prepare(page)){
+   const projects=matchProjects(page,data.section.text,registry,selection,data.section);
+   if(selection.direct.length&&!projects.length)continue;
+   if(!plan.phrases.every(phrase=>[normalize(fm.title),data.text,...data.section.headings.map(normalize)].some(text=>text.includes(phrase))))continue;
+   const matched=terms.filter(t=>data.terms.has(t));
+   if(!listing&&!matched.length&&!plan.phrases.length)continue;
+   let score=0;
+   for(const term of matched){
+    const idf=Math.log(1+(all.length-(df.get(term)??0)+0.5)/((df.get(term)??0)+0.5)),tf=data.counts.get(term)??0;
+    score+=idf*(tf*2.2/(tf+1.2*(0.25+0.75*data.length/Math.max(1,avg))));
+    if(data.headings.has(term))score+=idf*1.5;
+    if(title.has(term))score+=idf;
+   }
+   score+=plan.phrases.length*8;
+   // Candidate admission is permissive; evidence sufficiency is separately labeled.
+   const specificIdentifier=matched.some(t=>/\d/.test(t))&&/[_:.]|[A-Z]{2,}\d/.test(selection.query);
+   const rarePair=matched.length>=2&&(all.length<4||matched.some(t=>(df.get(t)??0)/all.length<0.65));
+   const singleLiteral=terms.length===1&&matched.length===1&&(df.get(matched[0])??0)/Math.max(1,all.length)<0.6;
+   const strong=listing||!!plan.phrases.length||specificIdentifier||rarePair||singleLiteral;
+   candidates.push({page,section:data.section,score,matched,reasons:["BM25 lexical ranking; not factual confidence",strong?"multiple lexical anchors or constrained identifier/phrase":"weak candidate: insufficient independent anchors"],projects,strength:strong?"strong":"weak"});
   }
-  return candidates.sort((a,b) => b.score - a.score || a.page.relPath.localeCompare(b.page.relPath) || a.section.startLine - b.section.startLine);
+ }
+ return candidates.sort((a,b)=>Number(b.strength==="strong")-Number(a.strength==="strong")||b.score-a.score||a.page.relPath.localeCompare(b.page.relPath)||a.section.startLine-b.section.startLine);
 }
 
 function conflictPeers(page: LoadedPage, pages: LoadedPage[]): LoadedPage[] {
@@ -175,7 +158,16 @@ export function retrievePages(pages: LoadedPage[], query: RetrievalQuery, regist
       truncated: false, conflictSourcesOmitted: false },
   };
   if (selection.ambiguous.length) return fit(response);
-  const candidates = rank(pages, query, registry, selection);
+  const ranked = rank(pages, query, registry, selection);
+  const candidates = ranked.filter(c => c.strength !== "weak");
+  if (!candidates.length) {
+    const weak = ranked.filter((c,i,a) => a.findIndex(x=>x.page.relPath===c.page.relPath)===i).slice(0,2);
+    if (weak.length) {
+      response.weakCandidates = weak.map(c => { const fm=c.page.frontmatter,p=passage(c,Math.min(500,limits.maxExcerptChars),!!query.diagnostics); return {id:c.page.id,title:fm.title,type:fm.type,tier:fm.tier,status:fm.status,tags:fm.tags,relPath:c.page.relPath,updated:String(c.page.rawMetadata?.updated??""),score:c.score,snippet:p.excerpt.slice(0,160),passages:[p],passagesTruncated:true}; });
+      response.status="weak_candidates"; response.message="Weak lexical candidates only; do not treat these as answers. Inspect evidence or clarify the query.";
+      while(serializeRetrieval(response).length>limits.maxContextChars&&response.weakCandidates.length)response.weakCandidates.pop();
+    }
+  }
   const selected = new Set<string>();
   const conflictGroups: Set<string>[] = [];
   for (const candidate of candidates) {
@@ -247,7 +239,7 @@ export function retrievePages(pages: LoadedPage[], query: RetrievalQuery, regist
 }
 
 function fit(response: RetrievalResponse): RetrievalResponse {
-  if (!response.results.length && response.status !== "ambiguous_project") {
+  if (!response.results.length && response.status !== "ambiguous_project" && !(response.status==="weak_candidates"&&response.weakCandidates?.length)) {
     response.status = "insufficient_evidence";
     response.message = "Insufficient evidence: no meaningful passages fit the requested scope and budget.";
   }

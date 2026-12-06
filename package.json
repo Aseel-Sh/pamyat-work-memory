@@ -20,6 +20,7 @@
     "dist",
     "config/work.example.json",
     "examples/fictional-vault",
+    "examples/professional-vault",
     "integrations/claude",
     "docs",
     "NOTICE"

@@ -1,27 +1,7 @@
 ---
 name: work-log
-description: Record individual engineering work or learning when the user asks to log a task, today's work, a completed investigation or session accomplishments. Does not generate weekly or performance reports.
-argument-hint: "[contribution or known date]"
+description: Record requested individual contributions, progress, learning and evidence; no reporting workflow.
+argument-hint: "[scope or evidence]"
 ---
 
-Read `${CLAUDE_PLUGIN_ROOT}/references/capture.md` and use category `work_log`.
-Search by project, task and known event date before capture; repeated discussion
-across sessions is not a new accomplishment. Extend the existing contribution
-record when appropriate, with a fresh target revision.
-
-Use a stable task title and concise fields for known date/date range, project,
-objective, individual contribution, work performed, actual outcome, supporting
-evidence/verification, learning, blockers, remaining work and completion status.
-Use eventDate only for a known single date; a known range belongs in content.
-Resolve “today/yesterday” from the client's actual local date/timezone, explicitly
-stating the resolved date; ask if unavailable. Never derive work date from mtime
-or capture time. For unknown dates, omit eventDate and say unknown.
-
-Separate individual work from team achievements, planned/ongoing/completed work,
-expected from actual outcomes, user-reported from verified results, and learning
-from delivered engineering contributions. No invented impact, business value,
-metrics, time spent, tests or accomplishments. Verification supports only the
-specific activity observed. Preserve evidence and task continuity in readable
-sections useful for later reporting, without implementing those reports now.
-
-Follow the shared review procedure; report saved versus pending entries exactly.
+Read `${CLAUDE_PLUGIN_ROOT}/references/capture.md` and schema.md when saving. Use professional({request:{action:"resolve",kind:"contribution",reference}}) to find known ids/task references; consult professional.md only for goal/report detail. Resolve existing contribution ids/task references; compare candidates before creation. Reuse stable id and add a new eventId/updateOf for meaningful progress, not repeated discussion. User speaks naturally; construct fields from known evidence, leaving unknowns absent. Record known workType (delivery/investigation/learning/documentation/collaboration/other/unknown), personal/team/shared attribution, dates/range, status, learning/feedback, actual outcomes and stable goal ids where known. Never invent impact, hours, delivery or map a legacy goal label silently. Append coherent history to its exact note/revision; no note per trivial discussion. Explicit capture only, independent review, no approval commands.

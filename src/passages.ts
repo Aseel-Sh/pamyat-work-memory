@@ -1,4 +1,5 @@
 import { LoadedPage } from "./vault.js";
+import { lexicalTerms } from "./lexical.js";
 
 export interface Section { headings: string[]; startLine: number; endLine: number; text: string; }
 
@@ -44,7 +45,7 @@ const LABELS: Record<string, string> = {
   superseded: "superseded", outdated: "outdated", conflict: "potential_conflict",
 };
 
-interface CaptureRecord { start: number; end: number; evidence: string; state?: string; }
+interface CaptureRecord { start: number; end: number; evidence: string; state?: string; projects?: string[]; }
 const captureRecordCache = new WeakMap<LoadedPage, CaptureRecord[]>();
 function captureRecords(page: LoadedPage): CaptureRecord[] {
   const cached = captureRecordCache.get(page); if (cached) return cached;
@@ -54,10 +55,26 @@ function captureRecords(page: LoadedPage): CaptureRecord[] {
     const closing = page.body.indexOf(`<!-- pamyat:end:${match[1]} -->`, match.index! + match[0].length);
     if (closing < 0) continue;
     const base = page.bodyStartLine ?? 1;
+    const projectLine = page.body.slice(match.index,closing).match(/^Projects: (.+)$/m);
+    let projects: string[] | undefined;
+    if (projectLine) { try { const parsed: unknown = JSON.parse(projectLine[1]); projects = Array.isArray(parsed) && parsed.every(x=>typeof x==="string") ? parsed : []; } catch { projects=[]; } }
     records.push({ start: base + page.body.slice(0,match.index).split(/\r?\n/).length - 1,
-      end: base + page.body.slice(0,closing).split(/\r?\n/).length - 1, evidence: match[2], state: match[3] });
+      end: base + page.body.slice(0,closing).split(/\r?\n/).length - 1, evidence: match[2], state: match[3], projects });
   }
   captureRecordCache.set(page, records); return records;
+}
+
+export function recordMembership(page: LoadedPage, span: {startLine:number;endLine:number}): string[] | undefined {
+ const records=captureRecords(page).filter(r=>r.start<=span.endLine&&r.end>=span.startLine&&r.projects!==undefined);
+ return records.length ? [...new Set(records.flatMap(r=>r.projects!))] : undefined;
+}
+/** Retrieval windows split at managed-record bounds; surgical section selectors remain unchanged. */
+export function retrievalSections(page: LoadedPage): Section[] {
+ const records=captureRecords(page), base=page.bodyStartLine??1, lines=page.body.split(/\r?\n/);
+ return sections(page).flatMap(section=>{
+  const boundaries=[section.startLine,...records.flatMap(r=>[r.start,r.end+1]).filter(n=>n>section.startLine&&n<=section.endLine),section.endLine+1].sort((a,b)=>a-b);
+  return [...new Set(boundaries)].slice(0,-1).map((start,i,a)=>{const end=[...new Set(boundaries)][i+1]-1;return {...section,startLine:start,endLine:end,text:lines.slice(start-base,end-base+1).join("\n")};}).filter(s=>s.text.trim());
+ });
 }
 
 export function evidence(page: LoadedPage, section: Section): EvidenceLabel[] {
@@ -87,9 +104,10 @@ export function evidence(page: LoadedPage, section: Section): EvidenceLabel[] {
   if (metadata.superseded_by) labels.push({ kind: "superseded", basis: "frontmatter.superseded_by" });
   if (metadata.conflict_key || metadata.conflicts_with) labels.push({ kind: "potential_conflict", basis: metadata.conflict_key ? "frontmatter.conflict_key" : "frontmatter.conflicts_with" });
   for (const record of records) {
-    labels.push({ kind: record.evidence, basis: "enclosing structured capture record; submitted evidence, not independent verification", line: record.start + 1 });
-    if (record.state !== "unknown") labels.push({ kind: record.state!, basis: "enclosing capture implementation status", line: record.start + 2 });
+    labels.push({ kind: record.evidence, basis: `capture record lines ${record.start}–${record.end}; submitted evidence, not independent verification`, line: record.start + 1 });
+    if (record.state !== "unknown") labels.push({ kind: record.state!, basis: `capture implementation status, record lines ${record.start}–${record.end}`, line: record.start + 2 });
   }
+  if (new Set(records.map(r => `${r.evidence}/${r.state}`)).size > 1) labels.push({kind:"mixed_evidence",basis:"Multiple capture records overlap this passage; do not apply one status to the whole excerpt."});
   const uncertain = records.some((record) => ["ai_explanation", "hypothesis", "unverified_suggestion"].includes(record.evidence));
   return labels.filter((label) => !(records.length && label.kind === "confirmed") && !(uncertain && label.kind === "decision"))
     .filter((a, i, all) => all.findIndex((b) => b.kind === a.kind && b.basis === a.basis) === i);
@@ -114,15 +132,21 @@ export function excerpt(section: Section, matched: string[], maxChars: number) {
   const lines = section.text.split("\n");
   let start = 0;
   if (section.text.length > maxChars) {
-    const index = lines.findIndex((line) => matched.some((term) => line.toLowerCase().includes(term)) && !/^\s*#/.test(line));
+    const best = lines.map((line,i)=>({i,score:/^\s*#/.test(line)?0:lexicalTerms(line).filter(t=>matched.includes(t)).length})).sort((a,b)=>b.score-a.score||a.i-b.i)[0];
+    const index = best?.score ? best.i : 0;
     if (index > 0) start = Math.max(0, index - 1);
   }
   let text = "", end = start;
-  while (end < lines.length && text.length + lines[end].length + (text ? 1 : 0) <= maxChars) {
-    text += (text ? "\n" : "") + lines[end++];
+  while (end < lines.length && text.length + lines[end].length + (end > start ? 1 : 0) <= maxChars) {
+    text += (end > start ? "\n" : "") + lines[end++];
   }
   let partialLine = false;
-  if (!text && lines[start]) { text = lines[start].slice(0, maxChars); end = start + 1; partialLine = true; }
+  // A leading blank line must not turn a long first content line into an empty hit.
+  if (!text.trim() && end < lines.length) {
+    const separator = end > start ? "\n" : "";
+    const remaining = maxChars - text.length - separator.length;
+    if (remaining > 0) { text += separator + lines[end].slice(0, remaining); end++; partialLine = true; }
+  }
   return { text, startLine: section.startLine + start, endLine: section.startLine + end - 1,
     truncated: start > 0 || end < lines.length || partialLine, partialLine };
 }
