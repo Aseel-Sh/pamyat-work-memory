@@ -1,6 +1,6 @@
 ---
 name: update-notes
-description: Update stable notes from requested clarifications, discoveries or organized meeting evidence.
+description: Maintain stable notes from requested or standing-authorized discoveries, clarifications and organized meeting evidence.
 argument-hint: "[scope or evidence]"
 ---
 

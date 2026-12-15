@@ -15,10 +15,11 @@ const noteRef = z.object({
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((s) => {
   const date = new Date(`${s}T00:00:00Z`); return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0,10) === s;
 });
-export const captureSchema = z.object({
+const captureFields = z.object({
   requestId: z.string().min(1).max(200).optional(),
+  format: z.enum(["standard", "vault_native"]).optional(),
   title: z.string().trim().min(1).max(200).refine((s) => !/[\r\n]/.test(s)),
-  content: z.string().min(1).max(50000).refine((s) => !!s.trim()), category: z.string().regex(/^[a-z][a-z0-9_]{0,49}$/),
+  content: z.string().max(50000), category: z.string().regex(/^[a-z][a-z0-9_]{0,49}$/),
   projects: z.array(z.string().min(1).max(200)).max(20).default([]),
   source: z.object({
     type: z.enum(["current_conversation", "historical_conversation", "meeting_notes", "technical_documentation", "user_explanation", "investigation"]),
@@ -32,16 +33,35 @@ export const captureSchema = z.object({
   relevantNotes: z.array(noteRef).max(20).default([]),
   suggestedRelationships: z.array(z.object({ project: z.string().max(200), type: z.string().min(1).max(100) }).strict()).max(10).default([]),
   unresolvedQuestions: z.array(z.string().min(1).max(1000)).max(20).default([]),
-  operation: z.enum(["create", "append_section", "replace_section", "add_source", "add_link", "decision_update", "supersede", "add_question", "clarification", "none"]).optional(),
+  operation: z.enum(["create", "append_section", "replace_section", "replace_text", "add_source", "add_link", "decision_update", "supersede", "add_question", "clarification", "none"]).optional(),
   target: z.object({ path: z.string().min(1).max(500), revision: z.string().regex(HASH).optional(),
-    headings: z.array(z.string().min(1).max(200)).max(6).optional() }).strict().optional(),
+    headings: z.array(z.string().min(1).max(200)).max(6).optional(),
+    text: z.string().max(12000).refine(value => !!value.trim()).optional() }).strict().optional(),
   decisionReason: z.string().min(10).max(2000).optional(),
   conflict: z.boolean().default(false),
   contribution: contributionSchema.optional(),
   goal: goalSchema.optional(),
 }).strict();
+export const captureSchema = captureFields.refine(request => request.operation === "replace_text"
+  ? !!request.target?.text && !request.target.headings?.length
+  : !!request.content.trim() && request.target?.text === undefined);
 export type CaptureRequest = z.infer<typeof captureSchema>;
 export type Operation = NonNullable<CaptureRequest["operation"]>;
+
+const directOperations = z.enum(["create", "append_section", "replace_section", "replace_text"]);
+export const directCaptureSchema = captureFields.pick({
+  title: true, content: true, category: true, projects: true, source: true, eventDate: true,
+  evidence: true, state: true, verification: true, relevantNotes: true, decisionReason: true,
+}).extend({
+  content: captureFields.shape.content.describe("Vault-style Markdown to save. For replace_text, supply the replacement lines or an empty string to delete the matched lines."),
+  category: captureFields.shape.category.describe("Engineering category, e.g. architecture, concept, workflow, troubleshooting, question, project."),
+  operation: directOperations,
+  target: captureFields.shape.target.unwrap().describe("Exact vault-relative .md path. Existing notes require a current revision. replace_section requires exact headings. replace_text requires target.text, a unique excerpt of complete original Markdown lines."),
+});
+
+export function isDirectEdit(operation: CaptureRequest["operation"]): boolean {
+  return operation === "replace_section" || operation === "replace_text";
+}
 
 export function canonical(value: unknown): string {
   if (value === null || typeof value !== "object") return JSON.stringify(value);
@@ -111,12 +131,73 @@ function lineOffsets(raw: string): number[] {
   return starts;
 }
 
+export class EditSelectionError extends Error {}
+
+function replaceText(page: LoadedPage, request: CaptureRequest, maxSectionChars: number): string {
+  const raw = page.rawContent!;
+  const eol = raw.includes("\r\n") ? "\r\n" : "\n";
+  const excerpt = request.target!.text!.replace(/\r?\n$/, "").replace(/\r?\n/g, eol);
+  if (excerpt.length > maxSectionChars) throw new EditSelectionError("The selected text exceeds the surgical edit limit.");
+  const lineBreakAt = (offset: number) => raw.startsWith("\r\n", offset) ? 2 : raw[offset] === "\n" ? 1 : 0;
+  const noteBody = raw.length - page.body.length;
+  let start = -1;
+  for (let index = raw.indexOf(excerpt, noteBody); index >= 0; index = raw.indexOf(excerpt, index + 1)) {
+    const end = index + excerpt.length;
+    if ((index !== noteBody && raw[index - 1] !== "\n") || (end !== raw.length && !lineBreakAt(end))) continue;
+    if (start !== -1) throw new EditSelectionError("Target text is ambiguous. Select a unique excerpt of complete Markdown lines.");
+    start = index;
+  }
+  if (start === -1) throw new EditSelectionError("Target text was not found as complete lines in the note body. Read the current Markdown and copy an exact excerpt.");
+  const end = start + excerpt.length;
+  const replacement = request.content.replace(/\r?\n$/, "").replace(/\r?\n/g, eol);
+  if (replacement === excerpt) return raw;
+
+  let before = raw.slice(0, start);
+  let after = raw.slice(end + (replacement ? 0 : lineBreakAt(end)));
+  for (const match of raw.matchAll(/<!-- pamyat:capture:([a-f0-9]{64}) -->/g)) {
+    const ending = `<!-- pamyat:end:${match[1]} -->`;
+    const close = raw.indexOf(ending, match.index! + match[0].length);
+    if (close < 0) throw new EditSelectionError("A malformed capture record prevents targeted editing.");
+    const commentLine = `%%${eol}`;
+    const headerStart = match.index! - commentLine.length;
+    const nativeOpening = headerStart >= noteBody && raw.startsWith(commentLine, headerStart) &&
+      (headerStart === noteBody || raw[headerStart - 1] === "\n");
+    if ((nativeOpening ? headerStart : match.index!) >= end || close + ending.length <= start) continue;
+
+    // An edit inside a native capture retires that record's source attribution.
+    // Retain its surrounding visible Markdown. The signed before-image keeps the old evidence.
+    const headerEnd = raw.indexOf(`${eol}${commentLine}${eol}`, match.index!);
+    const bodyStart = headerEnd + eol.length * 2 + commentLine.length;
+    const closingComment = close - commentLine.length;
+    const tailBoundary = raw.lastIndexOf(`${eol}${commentLine}`, closingComment - eol.length - 1);
+    const tailStart = tailBoundary + eol.length;
+    if (!nativeOpening || headerEnd < 0 ||
+      !raw.startsWith(commentLine, closingComment) || tailBoundary < bodyStart || start < bodyStart || end > tailStart) {
+      throw new EditSelectionError("Target crosses protected capture metadata. Select lines wholly inside the visible text of a vault-native record, or replace a complete section.");
+    }
+    before = raw.slice(0, headerStart) + raw.slice(bodyStart, start);
+    after = raw.slice(end + (replacement ? 0 : lineBreakAt(end)), tailStart) + raw.slice(close + ending.length);
+  }
+  return before + replacement + after;
+}
+
 /** Unrelated bytes and all frontmatter remain untouched. Replacements keep the heading. */
 export function editExisting(page: LoadedPage, request: CaptureRequest, block: string, maxSectionChars: number): string {
+  if (request.operation === "replace_text") return replaceText(page, request, maxSectionChars);
   const raw = page.rawContent!;
   const eol = raw.includes("\r\n") ? "\r\n" : "\n";
   const append = (text: string) => raw + (raw.endsWith("\n") ? eol : eol + eol) + text.replace(/\r?\n/g, eol) + eol;
-  if (request.operation !== "replace_section") return append(block);
+  if (request.operation !== "replace_section") {
+    if (request.format !== "vault_native" || !request.target?.headings?.length) return append(block);
+    const section = selectSection(page, request.target.headings);
+    const offset = lineOffsets(raw)[section.endLine] ?? raw.length;
+    for (const match of raw.matchAll(/<!-- pamyat:capture:([a-f0-9]{64}) -->/g)) {
+      const ending = `<!-- pamyat:end:${match[1]} -->`;
+      const close = raw.indexOf(ending, match.index!);
+      if (close < 0 || match.index! < offset && close + ending.length > offset) throw new Error("Insertion intersects a managed record; select an unambiguous complete section or append at note end.");
+    }
+    return raw.slice(0,offset) + eol + block.replace(/\r?\n/g,eol) + eol + raw.slice(offset);
+  }
   if (!request.target?.headings?.length) throw new Error("replace_section requires exact heading ancestry.");
   const section = selectSection(page, request.target.headings);
   if (!section.text.match(/^ {0,3}#{2,6}\s/)) throw new Error("Only an explicit level 2–6 ATX section body can be replaced; whole-note replacement is unsupported.");

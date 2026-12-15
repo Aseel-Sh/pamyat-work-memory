@@ -21,6 +21,7 @@
     "config/work.example.json",
     "examples/fictional-vault",
     "examples/professional-vault",
+    "examples/vault-native",
     "integrations/claude",
     "docs",
     "NOTICE"

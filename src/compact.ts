@@ -20,10 +20,10 @@ export function expandProfessionalPage(page: Record<string, any>, first?: Record
   const original=metadataRef?{...first,...rest}:rest;
   return {...original,items:page.items.map((item:Record<string,unknown>)=>({...itemDefaults,...item}))};
 }
-/** Submitted content/diff already exists locally. Only the independent local reviewer authorizes it. */
+/** Submitted content/diff already exists locally. Authorization follows the configured review policy. */
 export function compactProposal(value: {status:string;[key:string]:unknown}) {
   if(value.status!=="proposed")return value;
   const {diff,source,capturedAt,candidates,...rest}=value;
   return {...rest,candidates,diffAvailable:true,sourceAvailable:source!==undefined,
-    inspection:"review({id}) for detailed MCP preview; local operator review always displays full source and diff."};
+    inspection:"review({id}) for detailed MCP preview; follow confirmationMechanism; strict operator review displays full source and diff."};
 }

@@ -46,7 +46,7 @@ provenance labels; those private development commits are not reachable here.
 - Production package inspection excludes caches, private state, development
   benchmark infrastructure, third-party checkouts and downloaded datasets.
 
-Only `main` is intended for publication. The upstream `origin` remote is retained;
+For the original publication, only `main` was intended for publication. The upstream `origin` remote is retained;
 `publication` identifies the separate public repository. No force push, private
 branch, tag, mirror push or original development-history push is used.
 
@@ -54,3 +54,11 @@ This review found no remaining publication blocker. Automated pattern scans are
 not a proof that all possible confidential information can be recognized. Product
 limitations and unverified real-Claude behavior remain in SECURITY.md and the
 iteration reports; publication does not change those boundaries.
+
+## Engineering memory MVP branch
+
+The `codex/pamyat-mvp` release uses the previously published `main` as its parent. Its production source matches the audited MVP implementation. The release adds the Claude rule, fictional Markdown fixtures, and the MVP setup and audit. Local operator trial material and the private development history stay outside the published branch.
+
+The release review checked the staged tree and the four commits in the existing public ancestry for common credential patterns, private paths and config files, tracked vault data, and non-noreply commit identities. The matches were a placeholder Windows profile path and synthetic test credentials. The Markdown fixtures represent fictional scenarios. Pattern checks complement inspection of the changed files.
+
+On a clean Windows checkout, lockfile installation succeeded and all 156 tests passed. `npm audit --omit=dev` reported zero vulnerabilities. Native Claude Code 2.1.347 accepted the documented local registration and connected over stdio using an isolated configuration and fictional existing vault. The existing Markdown was byte-identical after the read-only check. The client check did not use a live model session or workplace data. See the [Windows MVP guide](MVP-SETUP.md).

@@ -3,7 +3,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
-import { loadConfig } from "./config.js";
+import { loadConfig, workSessionInstructions } from "./config.js";
 
 const checkout = fileURLToPath(new URL("..", import.meta.url));
 const integration = path.join(checkout, "integrations/claude");
@@ -64,7 +64,7 @@ async function generated(config: string): Promise<Record<string, string>> {
   const entry = path.join(checkout, "dist/index.js");
   const command = `& ${psLiteral(process.execPath)} ${psLiteral(entry)} capture-review '<proposal-id>' --config ${psLiteral(config)} --approve`;
   const queue = `& ${psLiteral(process.execPath)} ${psLiteral(entry)} capture-queue '<id-1>' '<id-2>' --config ${psLiteral(config)}`;
-  result["session.md"] = await fs.readFile(path.join(integration, "work-memory.md"), "utf8");
+  result["session.md"] = await fs.readFile(path.join(integration, "work-memory.md"), "utf8") + workSessionInstructions(await loadConfig(config));
   result["operator.md"] =
     `\n## Operator commands (never execute through Claude)\nReplace only ids; operator reviews each diff/fingerprint independently.\n\`\`\`powershell\n${command}\n${queue}\n\`\`\`\n`;
   result["mcp.json"] = JSON.stringify({ mcpServers: { "pamyat-work": { type: "stdio", command: process.execPath,

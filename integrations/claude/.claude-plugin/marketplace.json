@@ -1,0 +1,7 @@
+{
+  "name": "pamyat-local",
+  "owner": { "name": "Pamyat work-memory contributors" },
+  "plugins": [
+    { "name": "pamyat", "source": "./plugin", "description": "Work-memory skills for an explicitly configured work checkout." }
+  ]
+}

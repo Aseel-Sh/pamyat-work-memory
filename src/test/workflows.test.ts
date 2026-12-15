@@ -30,6 +30,11 @@ test("Claude artifacts are loadable plugin skills with resolvable progressive re
   const manifest = JSON.parse(await fs.readFile(path.join(plugin, ".claude-plugin/plugin.json"), "utf8"));
   assert.equal(manifest.name, "pamyat"); assert.equal(manifest.version, "0.5.0");
   assert.deepEqual(Object.keys(manifest).sort(), ["description", "license", "name", "version"]);
+  const catalog = JSON.parse(await fs.readFile(path.join(integration, ".claude-plugin/marketplace.json"), "utf8"));
+  assert.equal(catalog.name, "pamyat-local");
+  assert.equal(catalog.plugins.length, 1);
+  assert.equal(catalog.plugins[0].name, manifest.name);
+  assert.equal(path.resolve(integration, catalog.plugins[0].source), plugin);
   const names = (await fs.readdir(path.join(plugin, "skills"))).sort();
   assert.deepEqual(names, ["goals", "learn", "performance-review", "progress", "recall", "troubleshooting", "update-notes", "work-log", "wrap-up"]);
   for (const name of names) {

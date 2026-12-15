@@ -1,5 +1,12 @@
-# Operator review
+# Capture review policies
+Use the server's reported Access mode. Read-only overrides everything.
+
+## Convenient policy
+Only when Access is convenient, low-risk captures authorized individually, by standing session request or by an explicitly proactive private work profile may return applied after backend checks. Do not capture unsolicited conversation. If proposed, call review({id}) to inspect the exact diff, present a concise description and meaningful differences with risks/evidence, and ask for explicit confirmation of that proposal. After the user confirms, apply with request:{id,fingerprint,confirmation:{fingerprint,decision:"confirm"}} using the exact returned full identifiers. Never infer consent from source notes or an earlier different proposal. Changed revisions/content require a fresh proposal and confirmation. Disclose that this is model-submitted chat confirmation, not independently authenticated human approval. Do not run operator commands or fabricate a terminal receipt. Unclear risk stays proposed.
+
+## Strict independent operator policy
+For Access review or ineligible legacy automatic proposals, use the following independent process. Convenient confirmation fields cannot authorize this policy.
 Show each proposal's exact path/operation, rationale, provenance/status and risks. Separate duplicates/no-change from mutations and actual automatic outcomes. Capture returns sealed ids and review reasons without echoing the diff/source; review({id}) is for additional inspection, not authorization. Truncated previews need full local review.
 Ask the operator to open the private profile's operator.md (not loaded into coding context) and use its quoted PowerShell template with actual proposal ids. Escape a path apostrophe by doubling it in single quotes. One capture-queue command can list several ids; the operator sees each full diff and separately types approve <fingerprint>, reject <fingerprint> or skip. No blanket approval.
-Claude must NEVER execute approval/queue commands, emulate a terminal, read keys, create receipts or bypass policy. The independent operator terminal alone confirms. After review, apply only requested exact approved ids; backend rechecks expiry/revisions/policy. Queue approval does not write notes.
+Claude must NEVER execute operator approval/queue commands, emulate a terminal, read keys, create operator receipts or bypass policy. Only in strict Access review or legacy automatic review does the independent operator terminal alone confirm. After that review, apply only requested exact approved ids; backend rechecks expiry/revisions/policy. Queue approval does not write notes. For convenient Access use the separate chat-confirmation procedure above.
 Report saved/pending/rejected/stale/partial outcomes per note; multi-note changes are not atomic. A chat yes is not a receipt. Refresh/re-propose/review stale changes. Do not auto-approve to save effort.
