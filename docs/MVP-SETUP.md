@@ -117,3 +117,9 @@ $config = @{ vaultPath = $vault; readOnly = $false; capture = @{ mode = 'direct'
 Targeted edits leave frontmatter and unrelated Markdown intact. A line edit inside a native capture retires that capture’s old evidence label in the live note. Cite the current source in the revised prose. The original text and provenance remain available in local capture history. Original source notes keep their append-only protection. The API removes note content while retaining the Markdown file.
 
 If a write reports a bookkeeping interruption, inspect the note before retrying and use the [local recovery procedure](CAPTURE.md). To inspect the pre-edit note, run `node $entry capture-history <id> --config $configPath --vault $vault --before`, with the id from the capture result. In a read-only setup, the `capture` tool is absent. To disconnect Pamyat, remove its MCP registration at the scope you used, then remove the added rule and allowlist entries. Your Markdown notes remain in the vault.
+
+## Knowledge maintenance and focused audits
+
+Ask “Audit Aurora gateway notes for stale claims and missing connections.” Claude uses scoped search and read, reports the evidence and proposes corrections. The rule adapts Karpathy’s practice of synthesizing answers into maintained pages and checking those pages against their sources. [Andrej Karpathy’s LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)
+
+Use the [six fictional knowledge scenarios](MVP-KNOWLEDGE-SCENARIOS.md) to evaluate the installed rule in a live session.
