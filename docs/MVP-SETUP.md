@@ -114,7 +114,7 @@ $config = @{ vaultPath = $vault; readOnly = $false; capture = @{ mode = 'direct'
 
 `capture` uses a single exact vault-relative Markdown path and a current revision for changes to existing notes. Choose `replace_section` to replace the text beneath an explicit level 2–6 heading. Supply its complete ancestry in `target.headings`. Choose `replace_text` to replace a unique excerpt of complete lines in the note body, including in a note without headings. Copy those lines into `target.text`. Submit `content: ""` to remove them. For a stale write or an ambiguous excerpt, reread the note and source and select the current text before retrying.
 
-Targeted edits leave frontmatter and unrelated Markdown intact. A line edit inside a native capture retires that capture’s old evidence label in the live note. Cite the current source in the revised prose. The original text and provenance remain available in local capture history. Original source notes keep their append-only protection. The API removes note content while retaining the Markdown file.
+Targeted edits leave frontmatter and unrelated Markdown intact. A line edit inside an older marked native capture retires its old evidence label. New direct captures have no embedded bookkeeping. Cite the current source in the revised prose. The original text and provenance remain available in local capture history. Original source notes keep their append-only protection. The API removes note content while retaining the Markdown file.
 
 If a write reports a bookkeeping interruption, inspect the note before retrying and use the [local recovery procedure](CAPTURE.md). To inspect the pre-edit note, run `node $entry capture-history <id> --config $configPath --vault $vault --before`, with the id from the capture result. In a read-only setup, the `capture` tool is absent. To disconnect Pamyat, remove its MCP registration at the scope you used, then remove the added rule and allowlist entries. Your Markdown notes remain in the vault.
 
@@ -123,3 +123,27 @@ If a write reports a bookkeeping interruption, inspect the note before retrying 
 Ask “Audit Aurora gateway notes for stale claims and missing connections.” Claude uses scoped search and read, reports the evidence and proposes corrections. The rule adapts Karpathy’s practice of synthesizing answers into maintained pages and checking those pages against their sources. [Andrej Karpathy’s LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)
 
 Use the [six fictional knowledge scenarios](MVP-KNOWLEDGE-SCENARIOS.md) to evaluate the installed rule in a live session.
+
+## Update the installed MVP
+
+Close sessions using this checkout. From the existing source directory, check `git status --short --branch`, confirm the branch is `codex/pamyat-mvp`, then run `git pull --ff-only`. Resolve local changes separately if Git cannot fast-forward. Run `npm.cmd ci --ignore-scripts` when the lockfile changed or dependencies are missing, then `npm.cmd run build`. Check each command succeeded. The MCP registration can be reused when its paths are unchanged.
+
+Compare the installed rule with `integrations\claude\pamyat.md` and merge local instructions. For an uncustomized rule, copy the current version over the installed copy. Open a fresh session. Keep the existing private JSON, registry and exclusions; the setup example is for first installation only. Direct capture writes new Markdown as supplied and retains transaction history under `.pamyat/capture`. Updating the software does not migrate old notes.
+
+## Use the intended vault in Claude Desktop
+
+For daily work, use a local **Code** session. Give each registration a distinct name, such as `pamyat-work` and `pamyat-fiction`, and its own explicit config and vault arguments. In step 3 substitute the chosen name wherever `pamyat` appears, including tool allowlist entries. Use a private local registration in the intended engineering checkout. For an isolated trial, disconnect or disable the work server in the trial session, or make it read-only and confirm its capture tool is absent. For a trial requiring isolation from work *reads*, the work server must be disconnected. Open a fresh session and inspect the connected servers before the trial.
+
+Ask the named server for `projects` with `{"connection":true}`. Check the canonical vault path and writable flag against the intended target. Stop on a mismatch. Test with a unique fictional marker in the trial vault before enabling writes. This identity is available without reading a note. A tool allowlist grants access to a server name and cannot verify the vault behind it.
+
+Claude Code documents local, project and user scope precedence. The Desktop Code tab can also load servers from Desktop chat configuration, which the standalone CLI does not load. Session folders and worktrees can differ. Pamyat sees only the arguments of the launched server. The reported same-name mismatch has not been independently reproduced or attributed to a particular Desktop version. Check the Code tab's actual session path, registrations, client version and active server identity when investigating. [Claude Code MCP scope rules](https://code.claude.com/docs/en/mcp#scope-hierarchy-and-precedence) · [Desktop shared configuration](https://code.claude.com/docs/en/desktop#shared-configuration)
+
+## Restore on another Windows laptop
+
+Keep the OneDrive vault in place. Use organization-approved private storage for a backup of the work JSON and customized rule. Project identifiers, aliases, folder mappings, relationships, exclusions, templates and relative note paths can travel with the vault. The JSON may disclose workplace details. Keep it outside both the public checkout and the searchable vault. Do not copy account credentials or an entire Claude profile.
+
+On the new laptop, let the existing vault and its private bookkeeping finish syncing. Install approved Node and Claude Code, clone and build the MVP as in step 1, then restore a **local copy** of the private JSON. Change `vaultPath` to the local OneDrive folder and start read-only. A relative `vaultPath` resolves from the config file's directory. Recreate the registration with this laptop's node executable, built entry point, config path, vault path and project scope. Restore the rule to this installation's rules directory. Check active identity, exclusions, project lookup and a known harmless note before enabling writes. Finish writes and let sync settle before switching machines. The local writer lock does not coordinate two disconnected OneDrive replicas.
+
+For new projects, first search the documented name as text. If repeated work needs a scope, add one entry with `id`, `name` and its vault-relative `folders` to the private registry. Add aliases already in use. A folder mapping covers new notes beneath it. Register each evidenced directed relationship once; use `includeRelated` with `includeConsumers` to traverse incoming edges as well. Verify the edge type and direction in the result. Folder proximity alone does not establish a dependency. Restart the server after editing the config.
+
+See the [acceptance findings, measurements and live checklist](MVP-ACCEPTANCE.md).

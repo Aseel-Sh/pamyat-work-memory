@@ -5,7 +5,7 @@ import path from 'node:path';
 import os from 'node:os';
 import {Vault} from '../vault.js';
 import {CaptureEngine} from '../capture.js';
-import {revision,retrieve} from '../retrieval.js';
+import {revision} from '../retrieval.js';
 import {parsePage} from '../frontmatter.js';
 import {loadConfig,workSessionInstructions} from '../config.js';
 import {installProfile} from '../work-profile.js';
@@ -28,16 +28,16 @@ for(const style of styles)test(`vault-native ${style.name} preserves existing co
  assert.ok(updated.includes(style.fragment));assert.ok(updated.indexOf(style.fragment)<updated.indexOf(style.next));
  assert.ok(updated.endsWith(original.slice(original.indexOf(style.next))));
  assert.deepEqual(parsePage(updated,'example').rawMetadata,parsePage(original,'example').rawMetadata);
- assert.ok(!updated.includes('*Evidence —'));assert.ok(updated.includes('<!-- pamyat:capture:'));
+ assert.ok(!updated.includes('*Evidence —'));assert.doesNotMatch(updated,/<!-- pamyat:|^%%$/m);
  const doc='---\naliases: [Envelope drill]\ntags: [howto/local]\ncustom-owner: Fictional Noor\n---\n# Envelope checks\n\n> [!warning] Scope\n> The isolated test does not establish deployment.\n\n| Step | Action |\n| --- | --- |\n| 1 | Inspect headers |';
  const created=await engine.capture({title:'Envelope checks',content:doc,category:'workflow',format:'vault_native',operation:'create',target:{path:'How To/Envelope Checks.md'},projects:['AR'],evidence:'user_reported'});
  assert.equal(created.status,'applied',JSON.stringify(created));
  const raw=await fs.readFile(path.join(root,String(created.path)),'utf8');
  assert.ok(raw.startsWith(doc.slice(0,doc.indexOf('# Envelope'))));assert.ok(raw.includes(doc.slice(doc.indexOf('# Envelope'))));
- assert.ok(raw.includes(`[[${style.file.replace(/\.md$/,'')}|Amber Relay]]`));
+ assert.equal(raw,doc);
  assert.ok(!raw.includes('## Envelope checks'));assert.ok(!raw.includes('*Evidence —'));
  assert.equal(parsePage(raw,'example').rawMetadata?.['custom-owner'],'Fictional Noor');
- assert.ok(JSON.stringify(await retrieve(vault,{query:'violet cable'})).includes('user_reported'));
+ assert.equal((await engine.history(String(saved.id))).evidence,'user_reported');
  assert.equal((await engine.capture({title:'Cable observation',content:style.fragment,category:'concept',format:'vault_native',operation:'append_section',projects:['AR'],evidence:'user_reported',target:{path:style.file,revision:revision((await vault.load(style.file))!),headings:style.headings}})).status,'duplicate');
 });
 

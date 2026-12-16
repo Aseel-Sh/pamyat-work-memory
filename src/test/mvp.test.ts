@@ -68,6 +68,7 @@ test("a new session reads the vault's original YAML and directly appends a verif
       operation: "create", category: "architecture", target: { path: "Relay/Lease Rationale.md" }, evidence: "user_reported" };
     const result = JSON.parse(responseText(await client.callTool({ name: "capture", arguments: { request: create } })));
     assert.equal(result.status, "applied", JSON.stringify(result));
+    assert.equal(await fs.readFile(path.join(fixtureData.vault, create.target.path), "utf8"), create.content);
   } finally { await client.close(); }
 
   const fresh = await fixtureData.connect();
@@ -156,7 +157,7 @@ test("direct MCP replaces a section and removes exact lines from its native capt
     assert.equal(replaced.status, "applied", JSON.stringify(replaced));
     const before = await fs.readFile(path.join(fixtureData.vault, notePath), "utf8");
     assert.doesNotMatch(before, /uses route labels/);
-    assert.ok(before.includes("<!-- pamyat:capture:"));
+    assert.doesNotMatch(before, /pamyat:capture|%%|Evidence status:/);
     const request = { title: "Retire the obsolete override", content: "", category: "architecture", operation: "replace_text",
       target: { path: notePath, revision: await currentRevision(), text: obsolete } };
     const removed = await call(request);
@@ -218,4 +219,84 @@ test("recovery finishes a published deletion without restoring obsolete text and
   assert.equal((await restarted.history(String(interrupted.id))).before, original);
   assert.equal((await restarted.capture(request)).status, "duplicate");
   assert.equal(await fs.readFile(path.join(fixtureData.vault, notePath), "utf8"), original.replace("Queue fallback uses route labels.\n", ""));
+});
+
+test("direct read identifies the active vault and resumes a long line without losing later notes", async t => {
+  const a = await fixture(t, true);
+  const b = await fixture(t);
+  const clients = [await a.connect(), await b.connect()];
+  t.after(async () => { for (const client of clients) await client.close(); });
+  for (const [index, expected] of [a, b].entries()) {
+    const identity = JSON.parse(responseText(await clients[index].callTool({name: "projects", arguments: {connection: true}})));
+    assert.equal(identity.vault, await fs.realpath(expected.vault));
+    assert.equal(identity.writable, index === 1);
+  }
+  const raw = "---\ntitle: Long Route\n---\n" + "fictional ".repeat(2050);
+  await fs.writeFile(path.join(a.vault, "Long.md"), raw);
+  const read = async (args: Record<string, unknown>) => responseText(await clients[0].callTool({name:"read", arguments:args}));
+  const first = await read({ids:["Long.md", notePath]});
+  assert.match(first, /body lines: 4-4/);
+  assert.match(first, /Resume remaining ids at index 1 of 2/);
+  const rev = first.match(/revision: ([a-f0-9]{64})/)![1];
+  let offset: number | null = Number(first.match(/offset (\d+)/)![1]);
+  let reconstructed = first.slice(first.indexOf("\n\n") + 2, first.indexOf("\n[TRUNCATED"));
+  while (offset !== null) {
+    const chunk = JSON.parse(await read({chunk:{path:"Long.md", revision:rev, offset}}));
+    reconstructed += chunk.text;
+    offset = chunk.nextOffset;
+  }
+  assert.equal(reconstructed, raw);
+  assert.ok((await read({ids:[notePath]})).endsWith(original));
+  await fs.appendFile(path.join(a.vault, "Long.md"), "changed");
+  assert.match(await read({chunk:{path:"Long.md", revision:rev, offset:10}}), /stale/);
+  assert.match(await read({passage:{path:"Long.md", startLine:1, endLine:1}}), /4 through 4/);
+});
+
+test("native history stays historical after external edits or moves and never decorates Markdown", async t => {
+  const data = await fixture(t);
+  const vault = await Vault.open(data.vault, {workMode:true, capture:{mode:"direct"}, readOnly:false});
+  const engine = new CaptureEngine(vault);
+  const target = "Relay/Review.md";
+  const raw = "> [!summary] Lease review\r\n> See [[Routing]].";
+  const request = {operation:"create", category:"concept", format:"vault_native", title:"Lease review",
+    target:{path:target}, content:raw, evidence:"user_reported", decisionReason:"Standalone review requested for this fixture."};
+  const saved = await engine.capture(request);
+  assert.equal(saved.status, "applied");
+  assert.equal(await fs.readFile(path.join(data.vault,target),"utf8"),raw);
+  await fs.appendFile(path.join(data.vault,target), "\r\nUser correction.");
+  assert.equal((await engine.capture(request)).status,"stale_revision");
+  await fs.rename(path.join(data.vault,target),path.join(data.vault,"Moved.md"));
+  assert.equal((await engine.capture(request)).status,"stale_revision");
+  const history = await engine.history(String(saved.id));
+  assert.equal(history.path,target);
+  assert.equal(history.after,raw);
+  assert.equal(history.evidence,"user_reported");
+  const moved = (await vault.load("Moved.md"))!;
+  const append = {operation:"append_section", category:"concept", format:"vault_native", title:"Reference",
+    target:{path:"Moved.md",revision:revision(moved)}, content:"> See [[Routing]].", evidence:"verified_finding",
+    source:{type:"investigation",reference:"fictional test"}, verification:"Verified in the fictional checkout."};
+  assert.equal((await engine.capture(append)).status,"duplicate");
+  assert.equal((await vault.load("Moved.md"))!.rawContent,moved.rawContent);
+});
+
+
+test("a targeted correction of an older marked note keeps the visible text and signed before-image", async t => {
+  const data = await fixture(t);
+  const vault = await Vault.open(data.vault,{workMode:true,readOnly:false,capture:{mode:"direct"}});
+  const key = "a".repeat(64);
+  const old = ["# Lease", "", "%%", "<!-- pamyat:capture:" + key + " -->",
+    "Evidence status: user_reported", "%%", "", "Old cutoff.", "Keep the measurement.", "",
+    "%%", "Source type: investigation", "%%", "<!-- pamyat:end:" + key + " -->", ""].join("\n");
+  const relative = "Relay/Historical.md";
+  await fs.writeFile(path.join(data.vault,relative),old);
+  const page = (await vault.load(relative))!;
+  assert.equal(page.rawContent,old);
+  const engine = new CaptureEngine(vault);
+  const result = await engine.capture({operation:"replace_text",format:"vault_native",category:"concept",
+    title:"Correct cutoff",target:{path:relative,revision:revision(page),text:"Old cutoff."},content:"Revised cutoff."});
+  assert.equal(result.status,"applied",JSON.stringify(result));
+  assert.equal((await engine.history(String(result.id))).before,old);
+  const after = (await vault.load(relative))!.rawContent!;
+  assert.match(after,/Revised cutoff\.\nKeep the measurement\./);
+  assert.doesNotMatch(after,/%%|pamyat:capture|Evidence status/);
 });

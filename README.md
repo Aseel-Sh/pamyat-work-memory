@@ -1,6 +1,6 @@
 # Pamyat
 
-**Engineering memory MVP.** [Windows installation for an existing Obsidian vault](docs/MVP-SETUP.md) · [MVP audit and limitations](docs/MVP-AUDIT.md). Direct mode supports selective search, reading, and targeted note maintenance through Claude Code. Start read-only and enable writes when ready.
+**Engineering memory MVP.** [Windows installation for an existing Obsidian vault](docs/MVP-SETUP.md) · [MVP audit and limitations](docs/MVP-AUDIT.md) · [Acceptance findings and live checklist](docs/MVP-ACCEPTANCE.md). Direct mode supports selective search, reading, and targeted note maintenance through Claude Code. Start read-only and enable writes when ready.
 
 > **Customized work-memory foundation.** This checkout extends upstream Pamyat
 > with local JSON configuration, existing-vault folder mappings, project

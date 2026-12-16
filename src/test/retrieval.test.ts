@@ -125,6 +125,8 @@ test("mirrored and repeated excerpts do not consume the budget twice", async (t)
   const r = await retrieve(vault, { query: "deduptoken" });
   assert.equal(r.results.length, 1);
   assert.equal(r.results[0].passages.length, 1);
+  assert.equal(r.budget.mirroredNotes, 1);
+  assert.equal((await retrieve(vault, {query:"deduptoken", includeMirrors:true})).results.length, 2);
 });
 
 test("search, direct read and expansion do not reuse cached files replaced by junctions", async (t) => {
@@ -293,4 +295,56 @@ test("real MCP subprocess supports passage expansion, uncertainty, safe reads an
     await fs.appendFile(path.join(root, p.path), "\nFictional out of band edit.");
     assert.equal((await call("read", { passage: { path: p.path, startLine: p.startLine, endLine: p.endLine, revision: p.revision } })).isError, true);
   } finally { await client.close(); }
+});
+
+test("stable bytes survive sync-style ctime changes; real edits retry and repeated changes stay visible", async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "pamyat-sync-"));
+  t.after(() => fs.rm(root, {recursive: true, force: true}));
+  const target = path.join(root, "Relay.md");
+  await fs.writeFile(target, "# Original");
+  const vault = await Vault.open(root, {readOnly: true, retrieval: {maxCacheBytes: 0}});
+  let mode: "metadata" | "once" | "always" | "denied" = "metadata";
+  let attempts = 0;
+  const open = fs.open.bind(fs);
+  t.mock.method(fs, "open", async (...args: Parameters<typeof fs.open>) => {
+    if (args[0] !== target) return open(...args);
+    attempts++;
+    if (mode === "denied") throw Object.assign(new Error(), {code: "EACCES"});
+    const handle = await open(...args);
+    const stat = handle.stat.bind(handle);
+    // Inject a sync event between positioned reads and the final handle stat.
+    t.mock.method(handle, "stat", async () => {
+      if (mode === "once" && attempts === 1 || mode === "always") await fs.appendFile(target, "!");
+      const observed = await stat();
+      observed.ctimeMs += 1000;
+      return observed;
+    });
+    return handle;
+  });
+  assert.equal((await vault.load("Relay.md"))?.body, "# Original");
+  assert.equal(attempts, 1);
+  attempts = 0; mode = "once";
+  assert.equal((await vault.load("Relay.md"))?.body, "# Original!");
+  assert.equal(attempts, 2);
+  attempts = 0; mode = "always";
+  const exhausted = await retrieve(vault, {query: "Original"});
+  assert.equal(attempts, 3);
+  assert.equal(exhausted.completeness.complete, false);
+  assert.deepEqual(exhausted.completeness.issues, [{path: "Relay.md", reason: "changed"}]);
+  mode = "denied";
+  assert.equal((await vault.scanPages()).issues[0].reason, "permission");
+});
+
+test("ranked continuation discloses caps and incoming traversal retains the registered edge", async t => {
+  const {vault} = await fixture(t);
+  vault.options.retrieval = {maxResults: 1};
+  const first = await retrieve(vault, {query: '"retry policy"', limit: 4});
+  assert.deepEqual(first.budget.reduced, ["maxResults"]);
+  assert.equal(first.budget.nextOffset, 1);
+  const next = await retrieve(vault, {query: '"retry policy"', limit: 4, offset: first.budget.nextOffset});
+  assert.notEqual(next.results[0].relPath, first.results[0].relPath);
+  assert.equal(next.budget.nextOffset, undefined);
+  const incoming = await retrieve(vault, {project: "CDH", includeRelated: true, includeConsumers: true, query: "signed requests"});
+  assert.ok(incoming.projects.relationships.some(e => e.from === "aurora" && e.type === "depends_on" && e.target === "cedar"));
+  assert.ok(incoming.results.some(hit => hit.relPath === "Aurora/Architecture.md"));
 });

@@ -29,7 +29,7 @@ export interface Proposal {
 interface Approval { id: string; fingerprint: string; approvedAt: string; expiresAt: string; mechanism: "local-terminal"; signature: string; }
 interface Transaction {
   id: string; fingerprint: string; path: string; phase: "prepared" | "saved" | "complete" | "conflict";
-  noteWritten: boolean | "unknown"; index: "pending" | "saved" | "failed"; audit: "pending" | "saved" | "failed";
+  noteWritten: boolean | "unknown"; index: "pending" | "saved" | "failed" | "unused"; audit: "pending" | "saved" | "failed" | "unused";
   outcome?: string;
 }
 /** Test-only dependency injection; no environment variable or MCP fault controls. */
@@ -48,7 +48,7 @@ export class CaptureEngine {
       if (e instanceof CaptureFailure) return { status: e.status, message: e.message };
       if (e instanceof EditSelectionError) return { status: "rejected", message: e.message };
       if (e instanceof Error && e.message.startsWith("Recognizable secret detected")) return { status: "rejected", message: e.message };
-      return { status: "rejected", message: "Capture could not be safely validated or persisted. No submitted values are returned. Inspect local recovery if a write was interrupted." };
+      return { status: "rejected", message: "Capture could not be safely validated or persisted. No submitted values are returned. Check the target and supplied fields. Use recovery only for a reported interrupted transaction." };
     }
   }
 
@@ -131,7 +131,7 @@ export class CaptureEngine {
       if (!Object.hasOwn(categories, request.category)) throw new CaptureFailure("rejected", "Unknown capture category; configure its mapping first.");
       request.projects = [...new Set(request.projects.map((name) => {
         const project = resolveProject(this.vault.options.projects ?? [], name);
-        if (!project) throw new CaptureFailure("rejected", "Unknown project; no project or relationship was invented.");
+        if (!project) throw new CaptureFailure("rejected", "Unknown project. Use projects to check registered names, or omit projects for an unregistered note.");
         return project.id;
       }))].sort();
       for (const relation of request.suggestedRelationships) {
@@ -163,7 +163,15 @@ export class CaptureEngine {
     if (existing) {
       const proposal = await this.loadProposal(id);
       const transaction = await this.store.read<Transaction>(`transactions/${id}.json`);
-      if (transaction?.phase === "complete") return this.receipt(transaction, true);
+      if (transaction?.phase === "complete") {
+        if (this.direct && transaction.noteWritten) {
+          const current = await this.current(proposal.path);
+          if (!current || hash(current.rawContent!) !== proposal.afterHash) {
+            return {status: "stale_revision", message: "This is a historical receipt. The saved path or content has changed. Inspect the current note before submitting a new request."};
+          }
+        }
+        return this.receipt(transaction, true);
+      }
       this.assertFresh(proposal);
       if (this.direct) return this.applyLocked(proposal);
       return this.preview(proposal, false);
@@ -180,7 +188,8 @@ export class CaptureEngine {
       const sourceText = request.source.note?.headings ? selectSection(sourcePage, request.source.note.headings).text : sourcePage.body;
       if (!normalizedContent(sourceText).includes(normalizedContent(request.source.excerpt))) throw new CaptureFailure("rejected", "Submitted source excerpt is not present in the claimed source section.");
     }
-    const scan = await this.vault.scanPages();
+    const editing = this.direct && isDirectEdit(request.operation);
+    const scan = editing ? {pages: [], issues: []} : await this.vault.scanPages();
     if (scan.issues.length) throw new CaptureFailure("rejected", "Retrieve-before-write scan is incomplete. Repair or explicitly exclude unreadable documents before capturing knowledge.");
     if(request.goal) {
       const g=request.goal,parsed=scan.pages.map(readGoalRecords);
@@ -209,7 +218,6 @@ export class CaptureEngine {
       if(related.length&&!request.decisionReason)return {status:"review_required",message:"The task reference already appears under another identity. Compare before deciding this is separate work.",candidates:related.map(e=>({path:e.path,revision:e.revision}))};
     }
     const key = contentKey(request);
-    const editing = this.direct && isDirectEdit(request.operation);
     const duplicate = !editing && scan.pages.find((page) => (page.relPath !== request.source?.note?.path || page.relPath === request.target?.path) && alreadyPresent(page, request, key));
     if (duplicate) return { status: "duplicate", message: "Exact knowledge is already present; no note or section was created.", path: duplicate.relPath };
     const query = request.title + " " + tokens(request.content).slice(0, 8).join(" ");
@@ -268,9 +276,11 @@ export class CaptureEngine {
     if (operation === "add_source" && !request.source?.reference && !request.source?.note) throw new CaptureFailure("rejected", "add_source requires an explicit source reference or current source note.");
     if (operation === "add_question" && !request.unresolvedQuestions.length) throw new CaptureFailure("rejected", "add_question requires explicit unresolvedQuestions.");
     const createdAt = new Date(this.now()).toISOString();
+    const native = request.format === "vault_native";
+    const cleanMarkdown = native && !request.contribution && !request.goal;
     const renderRequest = {...request, relevantNotes:[...request.relevantNotes]};
     // Add only unambiguous existing overview notes; keep revisions bound to the proposal.
-    for (const projectId of this.policy.mode === "convenient" ? request.projects : []) {
+    for (const projectId of this.policy.mode === "convenient" && !cleanMarkdown ? request.projects : []) {
       const project = resolveProject(this.vault.options.projects ?? [], projectId)!;
       const names = [project.id, project.name, ...project.aliases, ...project.abbreviations].map(n => n.toLowerCase());
       const overviews = scan.pages.filter(page => {
@@ -285,12 +295,11 @@ export class CaptureEngine {
       }
     }
     const compact = this.policy.mode === "convenient";
-    const native = request.format === "vault_native";
-    const parsedNative = native && !target ? parsePage(request.content, slugify(request.title)) : undefined;
+    const parsedNative = native && !cleanMarkdown && !target ? parsePage(request.content, slugify(request.title)) : undefined;
     const nativeBody = native ? parsedNative?.body ?? request.content : undefined;
-    const block = operation === "replace_text" ? "" : compact || native
+    const block = cleanMarkdown ? request.content : compact || native
       ? compactCaptureBlock(renderRequest, key, createdAt, nativeBody) : captureBlock(request, key, createdAt);
-    const displayedBlock = native && !this.direct ? block.replace(/\[\[([^\]|]+)\]\]/g, (match, link:string) => {
+    const displayedBlock = native && !cleanMarkdown ? block.replace(/\[\[([^\]|]+)\]\]/g, (match, link:string) => {
       const page = scan.pages.find(p => p.relPath.replace(/\.md$/, "") === link.split("#")[0]);
       const label = page?.rawMetadata?.title ?? page?.body.match(/^#\s+(.+)$/m)?.[1];
       return typeof label === "string" && !/[\[\]|\r\n]/.test(label) ? `[[${link}|${label}]]` : match;
@@ -300,7 +309,8 @@ export class CaptureEngine {
     if (target) after = editExisting(target, request, displayedBlock, this.policy.maxSectionChars);
     else {
       const header = `---\nid: ${slugify(request.title)}\ntitle: ${JSON.stringify(request.title)}\ntype: ${mapping.type}\ntier: ${mapping.type === "journal" || mapping.type === "source" ? "episodic" : "semantic"}\nprojects: ${JSON.stringify(request.projects)}\n---\n\n`;
-      if (request.category === "meeting" && !this.direct) {
+      if (cleanMarkdown) after = request.content;
+      else if (request.category === "meeting") {
         const provenance = captureBlock({ ...request, content: "Original organized meeting notes are preserved above." }, key, createdAt);
         after = (/^\uFEFF?---/.test(request.content) ? "" : header) + request.content + (request.content.endsWith("\n") ? "\n" : "\n\n") + provenance + "\n";
       } else if (native) {
@@ -446,7 +456,7 @@ export class CaptureEngine {
 
   private receipt(tx: Transaction, replayed = false): CaptureResult {
     return { status: tx.phase === "complete" ? replayed ? "duplicate" : tx.noteWritten ? "applied" : "no_change" : "partially_completed",
-      message: tx.phase === "complete" ? replayed ? "This proposal is consumed; no second mutation was performed." : tx.noteWritten ? "Note saved; catalog and audit maintenance completed." : "Proposal consumed without changing the note." : "A change needs local recovery. Note and maintenance outcomes are reported separately.",
+      message: tx.phase === "complete" ? replayed ? "This proposal is consumed; no second mutation was performed." : tx.noteWritten ? "Note saved; transaction completed." : "Proposal consumed without changing the note." : "A change needs local recovery. Note and maintenance outcomes are reported separately.",
       id: tx.id, path: tx.path, noteWritten: tx.noteWritten, maintenance: { catalog: tx.index, audit: tx.audit },
       outcome: tx.outcome, recoveryRequired: tx.phase !== "complete" };
   }
@@ -472,7 +482,8 @@ export class CaptureEngine {
       return { status: "review_required", message: this.policy.mode === "convenient" ? "Show the diff and obtain explicit chat confirmation, then submit confirmation with this exact fingerprint. This is not independent operator approval." : "Human approval is not established by MCP. Review and approve this exact proposal in a separate local terminal.", id: proposal.id, fingerprint: proposal.fingerprint };
     }
     await this.validateRevisions(proposal);
-    const scan = await this.vault.scanPages();
+    const editing = this.direct && isDirectEdit(proposal.request.operation);
+    const scan = editing ? {pages: [], issues: []} : await this.vault.scanPages();
     if (scan.issues.length) throw new CaptureFailure("rejected", "Pre-commit retrieval scan is incomplete; no note was written.");
     if(proposal.request.goal) {
       const g=proposal.request.goal,parsed=scan.pages.map(readGoalRecords);
@@ -487,7 +498,6 @@ export class CaptureEngine {
       if(same.some(e=>e.record.contribution.eventId===c.eventId)||same.some(e=>e.path!==proposal.path)||proposal.request.operation==="create"&&same.length)
         throw new CaptureFailure("stale_revision","Contribution identity appeared or changed after proposal; refresh and review a new update.");
     }
-    const editing = this.direct && isDirectEdit(proposal.request.operation);
     const duplicate = !editing && scan.pages.find((page) => (page.relPath !== proposal.request.source?.note?.path || page.relPath === proposal.path) && alreadyPresent(page, proposal.request, proposal.captureKey));
     let tx: Transaction = { id: proposal.id, fingerprint: proposal.fingerprint, path: proposal.path,
       phase: "prepared", noteWritten: false, index: "pending", audit: "pending" };
@@ -559,6 +569,13 @@ export class CaptureEngine {
       tx.phase = "conflict"; tx.noteWritten = tx.noteWritten || "unknown";
       await this.store.write(`transactions/${tx.id}.json`, tx);
       return { ...this.receipt(tx), message: "The current note differs from the committed proposal. No content was overwritten during recovery; inspect history and acknowledge locally." };
+    }
+    if (this.direct) {
+      // Search reads Markdown directly. The signed proposal, history and
+      // transaction already record this write without a Markdown log or catalog.
+      tx.index = "unused"; tx.audit = "unused"; tx.phase = "complete"; tx.noteWritten = true;
+      await this.store.write(`transactions/${tx.id}.json`, tx);
+      return this.receipt(tx);
     }
     try {
       await this.hooks.phase?.("catalog", proposal);
@@ -656,7 +673,9 @@ export class CaptureEngine {
       const proposal = await this.loadProposal(id);
       const transaction = await this.store.read<Transaction>(`transactions/${id}.json`);
       return { status: "history", message: "Previous bytes and proposed replacement are available for local inspection/manual recovery.",
-        id, path: proposal.path, before: proposal.before, after: proposal.after, transaction };
+        id, path: proposal.path, before: proposal.before, after: proposal.after, afterHash: proposal.afterHash,
+        source: proposal.request.source, evidence: proposal.request.evidence, verification: proposal.request.verification,
+        eventDate: proposal.request.eventDate, capturedAt: proposal.createdAt, transaction };
     });
   }
 }

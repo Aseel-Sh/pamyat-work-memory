@@ -48,7 +48,7 @@ export interface LoadedPage extends PageRef {
   rawContent?: string;
 }
 
-export interface ScanIssue { path: string; reason: "oversized" | "malformed" | "unavailable"; }
+export interface ScanIssue { path: string; reason: "oversized" | "malformed" | "unavailable" | "permission" | "changed"; }
 
 export interface WriteResult {
   ref: PageRef;
@@ -236,7 +236,7 @@ export class Vault {
         try { pages.push(await this.loadRef(ref)); }
         catch (error) {
           this.forget(ref.relPath);
-          issues.push({ path: ref.relPath, reason: error instanceof DocumentError ? error.reason : "unavailable" });
+          issues.push({ path: ref.relPath, reason: error instanceof DocumentError ? error.reason : ["EPERM", "EACCES"].includes((error as NodeJS.ErrnoException).code ?? "") ? "permission" : "unavailable" });
         }
       }
     }));
@@ -246,6 +246,17 @@ export class Vault {
   }
 
   private async loadRef(ref: PageRef): Promise<LoadedPage> {
+    for (let attempt = 1; ; attempt++) {
+      try { return await this.readSnapshot(ref); }
+      catch (error) {
+        const transient = error instanceof DocumentError && error.reason === "changed" ||
+          ["EBUSY", "EAGAIN", "ESTALE"].includes((error as NodeJS.ErrnoException).code ?? "");
+        if (!transient || attempt === 3) throw error;
+      }
+    }
+  }
+
+  private async readSnapshot(ref: PageRef): Promise<LoadedPage> {
     while (this.cacheBytes > this.limits.maxCacheBytes && this.cache.size) this.forget(this.cache.keys().next().value!);
     await this.ensureInside(ref.absPath);
     const stat = await fs.stat(ref.absPath);
@@ -266,10 +277,24 @@ export class Vault {
         if (!chunk.bytesRead) break;
         bytesRead += chunk.bytesRead;
       }
+      const sameFile = (other: typeof stat) => other.isFile() && other.dev === stat.dev &&
+        other.ino === stat.ino && other.size === stat.size && other.mtimeMs === stat.mtimeMs;
       const after = await handle.stat();
-      if (after.size !== stat.size || after.mtimeMs !== stat.mtimeMs || after.ctimeMs !== stat.ctimeMs) throw new VaultError("Document changed during retrieval; retry.");
-      if (bytesRead > this.limits.maxFileBytes) throw new DocumentError("oversized");
-      if (bytesRead !== stat.size) throw new VaultError("Incomplete document read; retry.");
+      if (!sameFile(after) || bytesRead !== stat.size) throw new DocumentError("changed");
+      if (after.ctimeMs !== stat.ctimeMs) {
+        // A sync provider may touch metadata during access. Confirm every byte on
+        // the same open handle before accepting the otherwise stable snapshot.
+        const check = Buffer.alloc(bytesRead);
+        let offset = 0;
+        while (offset < bytesRead) {
+          const read = await handle.read(check, offset, bytesRead - offset, offset);
+          if (!read.bytesRead) throw new DocumentError("changed");
+          offset += read.bytesRead;
+        }
+        if (!check.equals(buffer.subarray(0, bytesRead))) throw new DocumentError("changed");
+      }
+      await this.ensureInside(ref.absPath);
+      if (!sameFile(await fs.stat(ref.absPath))) throw new DocumentError("changed");
       raw = buffer.subarray(0, bytesRead).toString("utf8");
       if (!Buffer.from(raw, "utf8").equals(buffer.subarray(0, bytesRead))) throw new DocumentError("malformed");
     } finally { await handle.close(); }
@@ -413,7 +438,7 @@ export class Vault {
 }
 
 class DocumentError extends VaultError {
-  constructor(public readonly reason: "oversized" | "malformed") { super(`Document ${reason}; no content returned.`); }
+  constructor(public readonly reason: "oversized" | "malformed" | "changed") { super(`Document ${reason}; no content returned.`); }
 }
 
 /** Expand a leading `~` to the user's home directory. */

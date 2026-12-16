@@ -10,7 +10,7 @@ export interface ProjectSelection {
 }
 
 export function selectProjects(registry: Project[], query: string, explicit: string[], includeRelated: boolean,
-  depthLimit: number, projectLimit: number): ProjectSelection {
+  depthLimit: number, projectLimit: number, includeConsumers = false): ProjectSelection {
   const candidates = registry.flatMap((project) => projectNames(project).flatMap((name) =>
     literalMatches(query, name).map((range) => ({ ...range, project: project.id }))));
   // A longer configured name takes priority over its embedded shorter name.
@@ -18,7 +18,7 @@ export function selectProjects(registry: Project[], query: string, explicit: str
   const inferred = [...new Set(mentions.map((m) => m.project))];
   const resolve = (name: string) => {
     const matches = registry.filter((p) => projectNames(p).some((n) => normalize(n) === normalize(name)));
-    if (!matches.length) throw new Error(`Unknown project: ${name}`);
+    if (!matches.length) throw new Error(`Unknown project: ${name}. List projects for configured names. For an unscoped search, omit project/projects and includeRelated and put the name in query.`);
     if (matches.length > 1) throw new Error(`Ambiguous project: ${name}`);
     return matches[0].id;
   };
@@ -34,17 +34,22 @@ export function selectProjects(registry: Project[], query: string, explicit: str
   const visited = new Set(direct);
   let frontier = direct;
   let expansionTruncated = false;
+  const edges = !includeRelated ? [] : registry.flatMap(project => project.relationships.map(edge => ({from: project.id, ...edge})));
+  function neighbors(id: string) {
+    return edges.filter(edge => edge.from === id || includeConsumers && edge.target === id);
+  }
   if (includeRelated) for (let depth = 1; depth <= depthLimit; depth++) {
     const next: string[] = [];
-    for (const id of frontier) for (const edge of registry.find((p) => p.id === id)?.relationships ?? []) {
-      if (visited.has(edge.target)) continue;
+    for (const id of frontier) for (const edge of neighbors(id)) {
+      const neighbor = edge.from === id ? edge.target : edge.from;
+      if (visited.has(neighbor)) continue;
       if (related.length >= projectLimit) { expansionTruncated = true; continue; }
-      visited.add(edge.target); related.push(edge.target); next.push(edge.target);
-      relationships.push({ from: id, type: edge.type, target: edge.target, depth });
+      visited.add(neighbor); related.push(neighbor); next.push(neighbor);
+      relationships.push({ ...edge, depth });
     }
     frontier = next;
   }
-  if (includeRelated && frontier.some((id) => registry.find((p) => p.id === id)?.relationships.some((e) => !visited.has(e.target)))) expansionTruncated = true;
+  if (includeRelated && frontier.some(id => neighbors(id).some(edge => !visited.has(edge.from) || !visited.has(edge.target)))) expansionTruncated = true;
   return { direct, related, relationships, query: cleaned, ambiguous, expansionTruncated };
 }
 

@@ -50,7 +50,7 @@ export type Operation = NonNullable<CaptureRequest["operation"]>;
 
 const directOperations = z.enum(["create", "append_section", "replace_section", "replace_text"]);
 export const directCaptureSchema = captureFields.pick({
-  title: true, content: true, category: true, projects: true, source: true, eventDate: true,
+  requestId: true, title: true, content: true, category: true, projects: true, source: true, eventDate: true,
   evidence: true, state: true, verification: true, relevantNotes: true, decisionReason: true,
 }).extend({
   content: captureFields.shape.content.describe("Vault-style Markdown to save. For replace_text, supply the replacement lines or an empty string to delete the matched lines."),
@@ -81,6 +81,12 @@ export function contentKey(request: CaptureRequest): string {
 }
 
 export function alreadyPresent(page: LoadedPage, request: CaptureRequest, key: string): boolean {
+  if (request.format === "vault_native" && request.operation === "append_section" &&
+      page.relPath === request.target?.path && !request.contribution && !request.goal) {
+    const text = request.target.headings?.length ? selectSection(page, request.target.headings).text : page.body;
+    const lines = (value: string) => "\n" + value.replace(/\r\n/g, "\n").trimEnd() + "\n";
+    if (lines(text).includes(lines(request.content))) return true;
+  }
   if (page.rawContent?.includes(`<!-- pamyat:capture:${key} -->`)) return true;
   // A different structured record can carry a new date, question, verification,
   // or lifecycle state even when the factual sentence is unchanged.
@@ -122,7 +128,7 @@ export function captureBlock(request: CaptureRequest, key: string, capturedAt: s
 
 export function selectSection(page: LoadedPage, headings: string[]) {
   const matches = sections(page).filter((s) => canonical(s.headings) === canonical(headings));
-  if (matches.length !== 1) throw new Error("Section selector is missing or ambiguous. Read the note and select its exact heading ancestry.");
+  if (matches.length !== 1) throw new EditSelectionError("Section selector is missing or ambiguous. Read the note and select its exact heading ancestry.");
   return matches[0];
 }
 
@@ -194,14 +200,14 @@ export function editExisting(page: LoadedPage, request: CaptureRequest, block: s
     for (const match of raw.matchAll(/<!-- pamyat:capture:([a-f0-9]{64}) -->/g)) {
       const ending = `<!-- pamyat:end:${match[1]} -->`;
       const close = raw.indexOf(ending, match.index!);
-      if (close < 0 || match.index! < offset && close + ending.length > offset) throw new Error("Insertion intersects a managed record; select an unambiguous complete section or append at note end.");
+      if (close < 0 || match.index! < offset && close + ending.length > offset) throw new EditSelectionError("Insertion intersects a managed record; select an unambiguous complete section or append at note end.");
     }
     return raw.slice(0,offset) + eol + block.replace(/\r?\n/g,eol) + eol + raw.slice(offset);
   }
-  if (!request.target?.headings?.length) throw new Error("replace_section requires exact heading ancestry.");
+  if (!request.target?.headings?.length) throw new EditSelectionError("replace_section requires exact heading ancestry.");
   const section = selectSection(page, request.target.headings);
-  if (!section.text.match(/^ {0,3}#{2,6}\s/)) throw new Error("Only an explicit level 2–6 ATX section body can be replaced; whole-note replacement is unsupported.");
-  if (section.text.length > maxSectionChars) throw new Error("Selected section exceeds the surgical replacement limit. Use an append-only clarification instead.");
+  if (!section.text.match(/^ {0,3}#{2,6}\s/)) throw new EditSelectionError("Only an explicit level 2–6 ATX section body can be replaced; whole-note replacement is unsupported.");
+  if (section.text.length > maxSectionChars) throw new EditSelectionError("Selected section exceeds the surgical replacement limit. Use an append-only clarification instead.");
   const offsets = lineOffsets(raw);
   const start = offsets[section.startLine] ?? raw.length; // immediately after the existing heading line
   const end = offsets[section.endLine] ?? raw.length;
@@ -209,14 +215,14 @@ export function editExisting(page: LoadedPage, request: CaptureRequest, block: s
   // Never cut a managed record in half or let retained markers claim removed content.
   for (const match of raw.matchAll(/<!-- pamyat:capture:([a-f0-9]{64}) -->/g)) {
     const close = raw.indexOf(`<!-- pamyat:end:${match[1]} -->`, match.index!);
-    if (close < 0) throw new Error("Malformed capture record; use an append-only clarification.");
+    if (close < 0) throw new EditSelectionError("Malformed capture record; use an append-only clarification.");
     const recordEnd = close + `<!-- pamyat:end:${match[1]} -->`.length;
-    if (match.index! < end && recordEnd > start && !(match.index! >= start && recordEnd <= end)) throw new Error("Section intersects a partial capture record; use an append-only clarification.");
+    if (match.index! < end && recordEnd > start && !(match.index! >= start && recordEnd <= end)) throw new EditSelectionError("Section intersects a partial capture record; use an append-only clarification.");
   }
-  if (/^```pamyat-(?:contribution|goal)\s*$/m.test(oldBody)) throw new Error("Structured professional history is append-only; add a new progress event instead of replacing it.");
+  if (/^```pamyat-(?:contribution|goal)\s*$/m.test(oldBody)) throw new EditSelectionError("Structured professional history is append-only; add a new progress event instead of replacing it.");
   const comments = [...oldBody.matchAll(/<!--[\s\S]*?-->/g)].map((m) => m[0]).filter((comment) => !/^<!--\s*pamyat:/i.test(comment) && !block.includes(comment));
   return raw.slice(0, start) + eol + (comments.length ? comments.join(eol) + eol : "") +
-    block.replace(/^## [^\n]+\n\n/, "").replace(/\r?\n/g, eol) + eol + eol + raw.slice(end);
+    (request.format === "vault_native" ? block : block.replace(/^## [^\n]+\n\n/, "")).replace(/\r?\n/g, eol) + eol + eol + raw.slice(end);
 }
 
 export function readableDiff(before: string | null, after: string, path: string): string {
