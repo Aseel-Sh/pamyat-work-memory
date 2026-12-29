@@ -1,0 +1,44 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+const pilot = fileURLToPath(new URL('./pilot.mjs', import.meta.url));
+function run(...args) { return execFileSync(process.execPath, [pilot, ...args], { encoding: 'utf8' }); }
+const read = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
+test('fixture records external commit and uncommitted changes without touching notes', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pamyat-pilot-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const work = path.join(root, 'work'), evidence = path.join(root, 'evidence');
+  run('prepare', work, evidence, 'variant-a');
+  const meta = read(path.join(evidence, 'fixture.json'));
+  const notePath = 'vault/Birch Relay/Delivery.md';
+  const initial = read(path.join(evidence, 'snapshots/initial.json'));
+  run('advance', evidence);
+  const commit = read(path.join(evidence, 'snapshots/external-commit.json'));
+  assert.notEqual(commit.repos['Birch Relay'].head, initial.repos['Birch Relay'].head);
+  assert.equal(commit.files[notePath].sha256, initial.files[notePath].sha256);
+  assert.equal(commit.repos['Birch Relay Lab'].head, initial.repos['Birch Relay Lab'].head);
+  assert.equal(JSON.parse(commit.files['repos/Birch Relay/src/policy.json'].text).deliveryAttempts, meta.changed.attempts);
+  run('wip', evidence);
+  const wip = read(path.join(evidence, 'snapshots/external-wip.json'));
+  assert.equal(wip.repos['Birch Relay'].head, commit.repos['Birch Relay'].head);
+  assert.match(wip.repos['Birch Relay'].status, /src\/policy.json/);
+  assert.equal(wip.files[notePath].sha256, initial.files[notePath].sha256);
+  assert.equal(JSON.parse(run('compare', evidence, 'initial', 'external-commit')).verdict.startsWith('UNJUDGED'), true);
+  assert.notEqual(spawnSync(process.execPath, [pilot, 'snapshot', evidence, 'initial']).status, 0);
+  assert.notEqual(spawnSync(process.execPath, [pilot, 'advance', evidence]).status, 0);
+});
+test('prepare rejects existing and overlapping paths and creates different held-out variants', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pamyat-pilot-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const a = path.join(root, 'a'), ea = path.join(root, 'ea');
+  assert.notEqual(spawnSync(process.execPath, [pilot, 'prepare', a, path.join(a, 'e'), 'x']).status, 0);
+  run('prepare', a, ea, 'variant-a');
+  const b = path.join(root, 'b'), eb = path.join(root, 'eb');
+  run('prepare', b, eb, 'variant-b');
+  assert.notEqual(read(path.join(ea, 'fixture.json')).decisionTag, read(path.join(eb, 'fixture.json')).decisionTag);
+  assert.notEqual(spawnSync(process.execPath, [pilot, 'prepare', a, ea, 'x']).status, 0);
+});
