@@ -1,0 +1,28 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { state,scan } from './detect.mjs';
+import { suggestSections } from './map-sections.mjs';
+const driver=fileURLToPath(new URL('./pilot.mjs',import.meta.url));
+test('external commit: lexical candidate finds pathless note that literal mapping misses', t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'mapping-real-diff-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const work=path.join(root,'work'), evidence=path.join(root,'evidence');
+  execFileSync(process.execPath,[driver,'prepare',work,evidence,'pathless-real-diff']);
+  const repo=path.join(work,'repos','Birch Relay'), notes=path.join(work,'vault','Birch Relay');
+  const note=path.join(notes,'Delivery.md');
+  fs.writeFileSync(note,fs.readFileSync(note,'utf8').replace('Source: src/policy.json.\n',''));
+  const before=fs.readFileSync(note);
+  const baseline=state(repo);
+  execFileSync(process.execPath,[driver,'advance',evidence]);
+  const literal=scan(repo,notes,baseline);
+  assert.equal(literal.candidates.length,0);
+  const diff=execFileSync('git',['-C',repo,'diff','--no-ext-diff','--no-textconv','--unified=0',baseline.head,literal.current.head,'--','src/policy.json'],{encoding:'utf8'});
+  const proposal=suggestSections(notes,[{source:'src/policy.json',changedText:diff.split('\n').filter(l=>/^[+-](?![+-])/.test(l)).join('\n')}]);
+  assert.equal(proposal.results[0].candidates[0].heading,'Current behavior');
+  assert.deepEqual(fs.readFileSync(note),before);
+});
